@@ -481,6 +481,47 @@ details summary{font-size:12px}
 .maps-view .json-panel{grid-column:1/-1}
 .maps-view .json-panel textarea{height:160px;font-size:12px;line-height:1.55}
 @media(max-width:980px){.maps-view .maps-grid{grid-template-columns:minmax(0,1fr)}.maps-view .json-panel{grid-column:auto}}
+/* ===== 宏编辑器时间轴 ===== */
+.ed-tlx{padding:8px 14px 6px;border-bottom:1px solid #2d2d2d;background:transparent;flex:0 0 auto;min-width:0}
+.ed-tlx-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:6px;font-size:11px;color:#9a9a9a;line-height:1.4}
+.ed-tlx-title{font-size:12px;font-weight:600;color:#cfcfcf;white-space:nowrap}
+.ed-tlx-title small{font-weight:400;color:#777;font-size:10px;margin-left:2px}
+.ed-tlx-legend{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:#888}
+.ed-tlx-legend span{white-space:nowrap}
+.ed-tlx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:middle}
+.ed-tlx-dot.b{background:#3f8f5c;border-radius:2px}
+.ed-tlx-dot.l{background:#4f86d9}
+.ed-tlx-dot.r{background:#c58b3a}
+.ed-tlx-tools{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
+.ed-box .ed-tlx-tools button{padding:2px 8px;font-size:11px;line-height:1.3;border-radius:4px;min-width:0}
+.ed-tlx-read{font-variant-numeric:tabular-nums;color:#b5b5b5;white-space:nowrap;font-size:11px}
+.ed-tlx-view{position:relative;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid #333;border-radius:6px;background:#191919;scrollbar-width:thin}
+.ed-tlx-view::-webkit-scrollbar{height:7px}
+.ed-tlx-view::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:4px}
+.ed-tlx-canvas{display:block;width:100%;height:112px;cursor:crosshair;touch-action:pan-x pan-y;user-select:none}
+.ed-tlx-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:10.5px;color:#777;line-height:1.4}
+.ed-tlx-foot span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-tlx-zoom{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#8a8a8a}
+html[data-theme="light"] .ed-tlx-head{color:#6b7280}
+html[data-theme="light"] .ed-tlx-title{color:#111418}
+html[data-theme="light"] .ed-tlx-title small{color:#7b8491}
+html[data-theme="light"] .ed-tlx-legend{color:#5b6470}
+html[data-theme="light"] .ed-tlx-read{color:#4b5563}
+html[data-theme="light"] .ed-tlx-view{background:#f7f8fa;border-color:#dfe3e8}
+html[data-theme="light"] .ed-tlx-view::-webkit-scrollbar-thumb{background:#c7ccd3}
+html[data-theme="light"] .ed-tlx-foot{color:#7b8491}
+html[data-theme="light"] .ed-tlx-zoom{color:#6b7280}
+.ed-tlx-tip{position:absolute;left:0;top:0;z-index:6;display:none;pointer-events:none;padding:3px 7px;border-radius:5px;font-size:11px;line-height:1.45;white-space:nowrap;color:#e6e6e6;background:#2b2b2b;border:1px solid #444;box-shadow:0 2px 8px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+html[data-theme="light"] .ed-tlx-tip{color:#1f2937;background:#fff;border-color:#cfd6df;box-shadow:0 2px 8px rgba(20,30,50,.16)}
+@media(max-width:760px){
+  .ed-tlx{padding:7px 10px 6px}
+  .ed-tlx-head{gap:5px 8px}
+  .ed-tlx-title{order:0}
+  .ed-tlx-tools{order:1;margin-left:auto}
+  .ed-tlx-read{order:2;margin-left:0;flex-basis:100%}
+  .ed-tlx-legend{order:3;flex-basis:100%}
+  .ed-tlx-foot{font-size:10px}
+}
 /* 响应式 */
 @media(max-width:1180px){
  .cols>.col.col-side{flex-basis:350px}
@@ -538,6 +579,126 @@ details summary{font-size:12px}
 html[data-theme="light"] button.danger-btn{background:#fdecea;border-color:#e6b8b3;color:#a12a22}
 html[data-theme="light"] button.danger-btn:hover{background:#fbdcd8}
 @media(max-width:760px){.cols>.col.col-side{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== 宏辅助与生成工具 ===== */
+.ed-helpers{flex:0 0 auto;border-bottom:1px solid #2d2d2d;background:#1f1f1f;font-size:12px}
+.ed-helpers>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 14px;cursor:pointer;list-style:none;user-select:none;color:#cfcfcf;font-weight:600;line-height:1.4}
+.ed-helpers>summary::-webkit-details-marker{display:none}
+.ed-helpers>summary::before{content:'▸';color:#888;font-size:11px;display:inline-block;transition:transform .15s}
+.ed-helpers[open]>summary::before{transform:rotate(90deg)}
+.ed-helpers>summary:hover{background:#252525}
+.ed-helpers[open]>summary{border-bottom:1px solid #2b2b2b}
+.ed-helpers-tags{font-weight:400;font-size:10.5px;color:#777;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 14px 10px}
+.ed-help-card{background:#191919;border:1px solid #2f2f2f;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ed-help-title{font-size:12px;font-weight:600;color:#ddd;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;line-height:1.4}
+.ed-help-title small{font-size:10px;font-weight:400;color:#777}
+.ed-help-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+.ed-help-row label{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#999;white-space:nowrap}
+.ed-help-row input[type=number]{width:60px;padding:4px 5px;font-size:11px}
+.ed-help-row select{padding:4px 5px;font-size:11px;max-width:110px}
+.ed-help-card button{padding:4px 9px;font-size:11px;line-height:1.35;border-radius:5px}
+.ed-help-desc{font-size:11px;color:#999;flex:1 1 150px;line-height:1.5}
+.ed-help-hint{font-size:10.5px;color:#777;line-height:1.5}
+html[data-theme="light"] .ed-helpers{background:#fbfcfd;border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-helpers>summary{color:#1f2937}
+html[data-theme="light"] .ed-helpers>summary:hover{background:#f3f5f8}
+html[data-theme="light"] .ed-helpers[open]>summary{border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-helpers-tags{color:#6b7280}
+html[data-theme="light"] .ed-help-card{background:#fff;border-color:#dfe3e8}
+html[data-theme="light"] .ed-help-title{color:#111418}
+html[data-theme="light"] .ed-help-title small{color:#6b7280}
+html[data-theme="light"] .ed-help-row label{color:#4b5563}
+html[data-theme="light"] .ed-help-desc{color:#4b5563}
+html[data-theme="light"] .ed-help-hint{color:#6b7280}
+.ed-box.recording .ed-helpers{opacity:.5}
+@media(max-width:1180px){.ed-help-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .ed-helpers>summary{padding:7px 10px}
+ .ed-helpers-tags{white-space:normal;font-size:10px}
+ .ed-help-grid{grid-template-columns:minmax(0,1fr);padding:8px 10px 10px}
+}
+
+/* ===== 宏工具左侧独立栏 ===== */
+.ed-workspace{display:flex;flex:1 1 auto;min-height:0;min-width:0;align-items:stretch;overflow:hidden}
+.ed-sidebar{flex:0 0 clamp(300px,25vw,360px);max-width:380px;min-width:0;overflow-y:auto;overflow-x:hidden;border-right:1px solid #2d2d2d;background:#1f1f1f;scrollbar-width:thin;scrollbar-color:#3d3d3d transparent}
+.ed-sidebar::-webkit-scrollbar{width:8px}
+.ed-sidebar::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:4px}
+.ed-main{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.ed-sidebar .ed-helpers{display:block;min-height:100%;background:#1f1f1f;border-bottom:0}
+.ed-sidebar .ed-helpers>summary{padding:9px 12px;position:sticky;top:0;z-index:4;background:#1f1f1f;border-bottom:1px solid #2b2b2b;gap:4px 6px}
+.ed-sidebar .ed-helpers>summary:hover{background:#252525}
+.ed-sidebar .ed-helpers[open]>summary{border-bottom:1px solid #2b2b2b}
+.ed-sidebar .ed-helpers-tags{flex-basis:100%;margin-left:0;white-space:normal;overflow:visible;text-overflow:clip;font-size:10.5px;line-height:1.45}
+.ed-sidebar .ed-help-grid{grid-template-columns:minmax(0,1fr);padding:10px 12px 12px;gap:8px}
+.ed-sidebar .ed-help-card{padding:9px 10px}
+.ed-sidebar .ed-help-row{gap:6px 8px}
+.ed-sidebar .ed-help-row input[type=number]{width:68px}
+.ed-sidebar .ed-help-row select{max-width:100%}
+.ed-sidebar .ed-help-desc{flex-basis:100%}
+html[data-theme="light"] .ed-sidebar{background:#fbfcfd;border-right-color:#e3e6ea}
+html[data-theme="light"] .ed-sidebar .ed-helpers{background:#fbfcfd}
+html[data-theme="light"] .ed-sidebar .ed-helpers>summary{background:#fbfcfd}
+html[data-theme="light"] .ed-sidebar .ed-helpers>summary:hover{background:#f3f5f8}
+html[data-theme="light"] .ed-sidebar::-webkit-scrollbar-thumb{background:#c7ccd3}
+@media(max-width:980px){
+ .ed-box{height:auto;min-height:0}
+ .ed-workspace{flex-direction:column;overflow:visible;flex:0 0 auto}
+ .ed-sidebar{flex:0 0 auto;width:100%;max-width:none;min-width:0;border-right:0;border-bottom:1px solid #2d2d2d;overflow:visible;max-height:none}
+ html[data-theme="light"] .ed-sidebar{border-bottom-color:#e3e6ea}
+ .ed-sidebar .ed-helpers{min-height:0;border-bottom:0}
+ .ed-sidebar .ed-helpers>summary{position:static;padding:8px 14px}
+ .ed-sidebar .ed-helpers-tags{flex-basis:auto;margin-left:0}
+ .ed-sidebar .ed-help-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 14px 12px}
+ .ed-main{flex:0 0 auto;overflow:visible;width:100%}
+ .ed-blocks-wrap{flex:0 0 auto;max-height:58vh;min-height:160px}
+}
+@media(max-width:760px){
+ .ed-sidebar .ed-helpers>summary{padding:8px 10px}
+ .ed-sidebar .ed-helpers-tags{flex-basis:100%;font-size:10px}
+ .ed-sidebar .ed-help-grid{grid-template-columns:minmax(0,1fr);padding:8px 10px 10px}
+}
+
+
+/* ===== 精细摇杆：可拖拽罗盘圆盘 ===== */
+.ed-pal-card.ed-fine-card{align-items:center;flex-wrap:wrap;cursor:default;max-width:100%;gap:8px 10px;padding:8px 10px}
+.ed-pal-card.ed-fine-card:active{cursor:default}
+.ed-pal-card.ed-fine-card .ed-pal-grip{align-self:center;font-size:16px;padding:2px}
+.ed-compass-wrap{position:relative;width:112px;height:112px;flex:0 0 auto}
+.ed-compass{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:1px solid #3f77b3;background:radial-gradient(circle at 50% 42%,#203b5c 0%,#14263f 62%,#0f1c2f 100%);box-shadow:inset 0 0 0 4px rgba(80,140,210,.12),inset 0 0 14px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.35);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+.ed-compass.dragging{cursor:grabbing}
+.ed-compass:focus-visible{box-shadow:0 0 0 2px #7ab7ff,inset 0 0 0 4px rgba(80,140,210,.16),inset 0 0 14px rgba(0,0,0,.45)}
+.ed-compass-cross{position:absolute;background:rgba(130,175,225,.22);pointer-events:none}
+.ed-compass-cross.h{left:8px;right:8px;top:50%;height:1px;margin-top:-.5px}
+.ed-compass-cross.v{top:8px;bottom:8px;left:50%;width:1px;margin-left:-.5px}
+.ed-compass-line{position:absolute;left:50%;top:50%;width:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#3f86d4,#9bd0ff);transform-origin:0 50%;transform:rotate(-90deg);opacity:.85;pointer-events:none}
+.ed-compass-knob{position:absolute;left:50%;top:50%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6ecff 0%,#68b0f2 48%,#3477bd 100%);border:1px solid #b9dcff;box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 0 3px rgba(79,159,232,.18);transform:translate(-50%,-50%);pointer-events:none;will-change:transform}
+.ed-compass-az{position:absolute;font-size:9px;line-height:1;color:#7e93ad;pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ed-compass-az.az0{left:50%;top:0;transform:translateX(-50%)}
+.ed-compass-az.az90{right:0;top:50%;transform:translateY(-50%)}
+.ed-compass-az.az180{left:50%;bottom:0;transform:translateX(-50%)}
+.ed-compass-az.az270{left:0;top:50%;transform:translateY(-50%)}
+.ed-fine-info{display:flex;flex-direction:column;gap:6px;min-width:160px;flex:1 1 160px}
+.ed-fine-title{display:flex;align-items:center;gap:6px;font-weight:700;color:#dfe9f7;white-space:nowrap}
+.ed-fine-title select{font-size:11px;padding:2px 4px}
+.ed-compass-read{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;line-height:1.5}
+.ed-compass-metric{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.ed-compass-metric.wide{flex-basis:100%}
+.ed-compass-metric span{color:#8b9bb0;font-size:10px}
+.ed-compass-metric b{color:#e3eefc;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ed-compass-actions{display:flex;flex-wrap:wrap;gap:6px}
+.ed-compass-actions button{padding:4px 10px;font-size:11px}
+html[data-theme="light"] .ed-compass-az{color:#4b6b8c}
+html[data-theme="light"] .ed-compass-metric span{color:#5b6b80}
+html[data-theme="light"] .ed-compass-metric b{color:#1b3a5c}
+html[data-theme="light"] .ed-fine-title{color:#16324f}
+@media (max-width:760px){
+  .ed-fine-info{flex:1 1 140px;min-width:140px}
+  .ed-compass-wrap{width:106px;height:106px}
+  .ed-compass{width:82px;height:82px;margin:-41px 0 0 -41px}
+  .ed-fine-card{gap:6px 8px;padding:7px 8px}
+}
+
 </style>
 </head>
 <body>
@@ -782,6 +943,79 @@ html[data-theme="light"] button.danger-btn:hover{background:#fbdcd8}
       </div>
       <span class="ed-pad-tip">按住按键或拖动摇杆录制，松手自动松开/回中</span>
     </div>
+    <div class="ed-workspace" id="ed-workspace">
+      <aside class="ed-sidebar" id="ed-sidebar" aria-label="宏工具">
+    <details class="ed-helpers" id="ed-helpers" open>
+      <summary><span class="ed-helpers-title">宏辅助与生成工具</span><span class="ed-helpers-tags">连点器 · 帧对齐 · 倍速 · 插入空隙 · 批量替换 · 降噪平滑 · 循环生成</span></summary>
+      <div class="ed-help-grid">
+        <div class="ed-help-card" id="ed-help-turbo">
+          <div class="ed-help-title">连点器 <small>Turbo / Rapid Fire</small></div>
+          <div class="ed-help-row">
+            <label>按键<select id="ed-help-turbo-btn"></select></label>
+            <label>次数<input id="ed-help-turbo-count" type="number" value="10" min="1" max="5000" step="1"></label>
+            <label>按住ms<input id="ed-help-turbo-hold" type="number" value="30" min="0" step="1"></label>
+            <label>松开ms<input id="ed-help-turbo-release" type="number" value="30" min="0" step="1"></label>
+            <label>前导ms<input id="ed-help-turbo-delay" type="number" value="100" min="0" step="10"></label>
+            <button type="button" id="ed-help-turbo-run" onclick="edHelpTurbo()">生成连点</button>
+          </div>
+          <div class="ed-help-hint">追加到末尾：每组「按住 → 松开」；前导间隔相对当前最后一块（空宏相对 0ms）。</div>
+        </div>
+        <div class="ed-help-card" id="ed-help-fps">
+          <div class="ed-help-title">60 FPS 帧对齐 <small>Quantization</small></div>
+          <div class="ed-help-row">
+            <span class="ed-help-desc">把整个宏的时间戳取整到最近的 60Hz 帧（16.667ms，保留 0.1ms）。</span>
+            <button type="button" id="ed-help-fps-run" onclick="edHelpFps()">对齐 60 FPS</button>
+          </div>
+          <div class="ed-help-hint">作用于整个宏，消除录制微抖动与帧间漂移；可撤销。</div>
+        </div>
+        <div class="ed-help-card" id="ed-help-speed-card">
+          <div class="ed-help-title">速率倍速 <small>Scale Speed</small></div>
+          <div class="ed-help-row">
+            <label>倍率<input id="ed-help-speed-val" type="number" value="1" min="0.05" max="20" step="0.05"></label>
+            <button type="button" id="ed-help-speed-run" onclick="edHelpSpeed()">缩放所选/全部</button>
+          </div>
+          <div class="ed-help-hint">0.8x = 时间×0.8（加速）；1.2x = 时间×1.2（慢放）；作用范围沿用上方「作用范围」。</div>
+        </div>
+        <div class="ed-help-card" id="ed-help-gap-card">
+          <div class="ed-help-title">插入空隙与平移 <small>Insert Gap</small></div>
+          <div class="ed-help-row">
+            <label>时刻ms<input id="ed-help-gap-at" type="number" value="0" min="0" step="10"></label>
+            <label>空隙ms<input id="ed-help-gap-size" type="number" value="1000" min="1" step="50"></label>
+            <button type="button" id="ed-help-gap-run" onclick="edHelpInsertGap()">插入空隙</button>
+          </div>
+          <div class="ed-help-hint">把该时刻及之后的所有积木整体后移指定时长，为插入动作腾出空间。</div>
+        </div>
+        <div class="ed-help-card" id="ed-help-replace-card">
+          <div class="ed-help-title">批量按键替换 <small>Batch Replace</small></div>
+          <div class="ed-help-row">
+            <label>原按键<select id="ed-help-replace-from"></select></label>
+            <label>替换为<select id="ed-help-replace-to"></select></label>
+            <button type="button" id="ed-help-replace-run" onclick="edHelpReplace()">替换按键</button>
+          </div>
+          <div class="ed-help-hint">把「原按键」的按下/松开积木改成「替换为」；范围沿用上方「作用范围」。</div>
+        </div>
+        <div class="ed-help-card" id="ed-help-noise-card">
+          <div class="ed-help-title">摇杆降噪与平滑 <small>Smooth Stick Noise</small></div>
+          <div class="ed-help-row">
+            <label>死区<input id="ed-help-noise-dead" type="number" value="0.08" min="0" max="1" step="0.01"></label>
+            <label>平滑窗口<input id="ed-help-noise-window" type="number" value="3" min="1" max="20" step="1"></label>
+            <button type="button" id="ed-help-noise-run" onclick="edHelpStickSmooth()">摇杆降噪</button>
+          </div>
+          <div class="ed-help-hint">幅度≤死区按回中处理并去除连续重复值；窗口越大越平滑（1=仅降噪）；作用于整段宏。</div>
+        </div>
+        <div class="ed-help-card" id="ed-help-loop-card">
+          <div class="ed-help-title">宏循环生成器 <small>Loop Generator</small></div>
+          <div class="ed-help-row">
+            <label>总轮数<input id="ed-help-loop-count" type="number" value="2" min="2" max="500" step="1"></label>
+            <label>轮次间隔ms<input id="ed-help-loop-gap" type="number" value="0" min="0" step="50"></label>
+            <button type="button" id="ed-help-loop-run" onclick="edHelpLoop()">复制循环</button>
+          </div>
+          <div class="ed-help-hint">把当前完整宏复制为 N 轮（含原宏）追加到末尾；相邻两轮间隔 = 轮次间隔。主界面播放循环建议保持 1。</div>
+        </div>
+      </div>
+    </details>
+      </aside>
+      <div class="ed-main" id="ed-main">
     <div class="ed-bar">
       <label>宏库</label>
       <select id="ed-lib-select" onchange="edLibPickName()" title="选择宏会同步名称，点「读取」才载入（不会自动读取）" style="min-width:170px;max-width:260px"><option value="">— 宏库 —</option></select>
@@ -826,15 +1060,37 @@ html[data-theme="light"] button.danger-btn:hover{background:#fbdcd8}
             <button type="button" class="ed-dir-btn" data-dir="dr" onclick="edPaletteDir('dr')" title="右下 (h=0.7071, v=-0.7071)">↘</button>
           </div>
         </div>
-        <div class="ed-pal-card ed-pal-stick" draggable="true" ondragstart="edPaletteDragStart(event,'stick')" ondragend="edDragEnd(event)" title="拖动我到序列中插入；精细模拟 h/v 数值由右侧输入">
-          <span class="ed-pal-grip">⠿</span><b>精细摇杆</b>
-          <select id="ed-pal-stick" title="左右摇杆">
-            <option value="left">左</option>
-            <option value="right">右</option>
-          </select>
-          <label>h</label><input type="number" id="ed-pal-h" value="0" step="0.05" min="-1" max="1">
-          <label>v</label><input type="number" id="ed-pal-v" value="0" step="0.05" min="-1" max="1">
-          <button onclick="edPaletteAdd('stick')">添加</button>
+        <div class="ed-pal-card ed-pal-stick ed-fine-card" title="拖动手柄 ⠿ 可插入序列；在罗盘圆盘上按住拖动小球，松手保持当前推杆位置">
+          <span class="ed-pal-grip" draggable="true" ondragstart="edPaletteDragStart(event,'stick')" ondragend="edDragEnd(event)" title="拖动我到下方序列插入">⠿</span>
+          <div class="ed-compass-wrap">
+            <span class="ed-compass-az az0">0°</span>
+            <span class="ed-compass-az az90">90°</span>
+            <span class="ed-compass-az az180">180°</span>
+            <span class="ed-compass-az az270">270°</span>
+            <div class="ed-compass" id="ed-pal-compass" role="slider" tabindex="0" aria-label="精细摇杆推杆圆盘：拖动小球控制角度与力度" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-valuetext="角度 0.0°，力度 0.0%" title="按住小球拖动：上=0°，右=90°，下=180°，左=270°；松手保持当前位置" onpointerdown="edCompassDown(event)" onpointermove="edCompassMove(event)" onpointerup="edCompassUp(event)" onpointercancel="edCompassUp(event)" onlostpointercapture="edCompassLost(event)" onkeydown="edCompassKey(event)">
+              <div class="ed-compass-cross h"></div>
+              <div class="ed-compass-cross v"></div>
+              <div class="ed-compass-line" id="ed-pal-compass-line"></div>
+              <div class="ed-compass-knob" id="ed-pal-compass-knob"></div>
+            </div>
+          </div>
+          <div class="ed-fine-info">
+            <div class="ed-fine-title"><b>精细摇杆</b><select id="ed-pal-stick" title="左右摇杆">
+              <option value="left">左</option>
+              <option value="right">右</option>
+            </select></div>
+            <div class="ed-compass-read">
+              <div class="ed-compass-metric"><span>角度</span><b id="ed-pal-angle">0.0°</b></div>
+              <div class="ed-compass-metric"><span>力度</span><b id="ed-pal-force">0.0%</b></div>
+              <div class="ed-compass-metric wide"><span>坐标</span><b id="ed-pal-coords">H 0.000 · V 0.000</b></div>
+            </div>
+            <div class="ed-compass-actions">
+              <button type="button" id="ed-pal-center" onclick="edCompassCenter()" title="回中：H=0, V=0">回中</button>
+              <button type="button" onclick="edPaletteAdd('stick')">添加</button>
+            </div>
+          </div>
+          <input type="hidden" id="ed-pal-h" value="0">
+          <input type="hidden" id="ed-pal-v" value="0">
         </div>
         <div class="ed-pal-gap">
           <label>新积木间隔(ms)</label>
@@ -874,9 +1130,35 @@ html[data-theme="light"] button.danger-btn:hover{background:#fbdcd8}
       <button onclick="edFixOpenButtons()" title="为末尾仍按下的按键补松开事件">补齐按键松开</button>
     </div>
     <div class="ed-timing" id="ed-timing"></div>
+    <div class="ed-tlx" id="ed-tlx" aria-label="宏时间轴">
+      <div class="ed-tlx-head">
+        <span class="ed-tlx-title">时间轴<small>（毫秒）</small></span>
+        <span class="ed-tlx-legend" aria-hidden="true">
+          <span><i class="ed-tlx-dot b"></i>按键（条上为键名）</span>
+          <span><i class="ed-tlx-dot l"></i>左摇杆</span>
+          <span><i class="ed-tlx-dot r"></i>右摇杆</span>
+        </span>
+        <span class="ed-tlx-tools">
+          <button type="button" id="ed-tlx-zoom-out" onclick="edTlZoom(0.625)" title="时间轴缩小">−</button>
+          <button type="button" id="ed-tlx-zoom-in" onclick="edTlZoom(1.6)" title="时间轴放大">＋</button>
+          <button type="button" id="ed-tlx-fit" onclick="edTlZoom(1)" title="时间轴适应宽度">适应</button>
+        </span>
+        <span class="ed-tlx-read" id="ed-tlx-read">当前宏为空</span>
+      </div>
+      <div class="ed-tlx-view" id="ed-tlx-view">
+        <canvas class="ed-tlx-canvas" id="ed-tlx-canvas" height="112"
+          onpointerdown="edTlPointerDown(event)" onpointermove="edTlPointerMove(event)"
+          onpointerup="edTlPointerUp(event)" onpointercancel="edTlPointerCancel(event)"
+          onclick="edTlClick(event)" onpointerleave="edTlPointerLeave(event)" aria-label="宏事件时间轴"></canvas>
+        <div class="ed-tlx-tip" id="ed-tlx-tip" role="tooltip"></div>
+      </div>
+      <div class="ed-tlx-foot"><span id="ed-tlx-hover">悬停按键条或上方键名查看按键提示；点击或拖动时间轴定位</span><span class="ed-tlx-zoom" id="ed-tlx-zoom"></span></div>
+    </div>
     <div class="ed-blocks-wrap" id="ed-blocks-wrap">
       <div class="ed-blocks" id="ed-blocks"></div>
       <div class="ed-drop-end" id="ed-drop-end" ondragover="edDropEndOver(event)" ondragleave="edDropEndLeave(event)" ondrop="edDropEndDrop(event)">把积木拖到这里：追加到末尾</div>
+    </div>
+      </div>
     </div>
     <div class="ed-foot">搭积木：从上方积木盒拖动或点“添加”；拖动 ⠿ 可调整积木顺序（保留原时间轴）。每块可改绝对时间 @，也可改与上一块的间隔 Δ（修改间隔会整体平移本块及后续块）。时间校对会实时检查：相同时间戳、同侧摇杆间隔 &lt;10ms（回放时会被跳过）、按键未松开。快捷键：Ctrl+Z 撤销，Ctrl+Y 重做，Ctrl+S 应用，Esc 关闭，Delete 删除（输入框内不触发）。</div>
 
@@ -1149,7 +1431,7 @@ window.addEventListener('gamepaddisconnected',()=>{var s=document.getElementById
 function macroDur(m){return m&&m.length?(((m[m.length-1].t||0)-(m[0].t||0))/1000).toFixed(1):'0.0';}
 
 /* ===================== 宏编辑模式（搭积木版） ===================== */
-const ED={open:false,target:null,macroRev:-1,name:'',file:'',events:[],selected:new Set(),undo:[],redo:[],clipboard:[],nextId:1,filter:'all',dirty:false,previewing:false,previewTimer:null,serverMacros:[],drag:null,recording:false,recMode:'overwrite',recBaseT:0,recStart:0,recTimer:null,recRenderTimer:null,padResets:[],input:'virtual'};
+const ED={open:false,target:null,macroRev:-1,name:'',file:'',events:[],selected:new Set(),undo:[],redo:[],clipboard:[],nextId:1,filter:'all',dirty:false,previewing:false,previewTimer:null,serverMacros:[],drag:null,recording:false,recMode:'overwrite',recBaseT:0,recStart:0,recTimer:null,recRenderTimer:null,padResets:[],input:'virtual',tlxZoom:1,tlxPlayhead:null,tlxDrag:null};
 function edNotify(msg,isErr){var el=document.getElementById('ed-msg');if(!el)return;el.textContent=msg||'';el.className='ed-msg'+(isErr?' err':'');}
 function edCloneEv(ev){return Object.assign({},ev);}
 function edRoundT(t){return Math.round(t*10)/10;}
@@ -1201,7 +1483,11 @@ function edVisible(){
 function edScopeIds(){if(ED.selected.size)return Array.from(ED.selected);return edVisible().map(function(e){return e.id;});}
 function edFind(id){for(var i=0;i<ED.events.length;i++)if(ED.events[i].id===id)return ED.events[i];return null;}
 function edBtnOpts(sel){return SWITCH_BTNS.map(function(b){return '<option value="'+b+'"'+(b===sel?' selected':'')+'>'+b+'</option>';}).join('');}
-function edScrollToBlock(id){setTimeout(function(){var row=document.querySelector('#ed-blocks .ed-block[data-bid="'+id+'"]');if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});},0);}
+function edScrollToBlock(id){
+  var _tlxEv=edFind(id);
+  if(_tlxEv){ED.tlxPlayhead=_tlxEv.t;edTlRender();edTlRevealPlayhead();}
+  setTimeout(function(){var row=document.querySelector('#ed-blocks .ed-block[data-bid="'+id+'"]');if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});},0);
+}
 
 /* ---------- 间隔校对 ---------- */
 function edHeldButtons(){
@@ -1268,6 +1554,344 @@ function edRenderTiming(analysis){
 }
 
 /* ---------- 积木渲染 ---------- */
+/* ===================== 宏编辑器时间轴 ===================== */
+var ED_TLX={H:112,PAD:22,AXIS:20,BTN:46,LEFT:72,RIGHT:96,MAXCSS:12000};
+var ED_TL_KEY={a:'A',b:'B',x:'X',y:'Y',l:'L',r:'R',zl:'ZL',zr:'ZR',minus:'−',plus:'+',home:'HOME',capture:'CAPTURE',l_stick:'L3',r_stick:'R3',up:'↑',down:'↓',left:'←',right:'→'};
+var ED_TLX_HINT='悬停按键条或上方键名查看按键提示；点击或拖动时间轴定位';
+function edTlKeyLabel(name){var k=String(name==null?'':name);return ED_TL_KEY[k]||k.toUpperCase()||'按键';}
+function edTlButtonModel(evs){
+  var openMap={},bars=[],lone=[];
+  for(var bi=0;bi<evs.length;bi++){
+    var be=evs[bi];if(be.ev.type!=='button')continue;
+    var bn=be.ev.name;
+    if(be.ev.pressed){if(!openMap[bn])openMap[bn]=[];openMap[bn].push(be);}
+    else{var st=openMap[bn];if(st&&st.length)bars.push({a:st.pop(),b:be});else lone.push({e:be,press:false});}
+  }
+  for(var on in openMap){
+    if(!Object.prototype.hasOwnProperty.call(openMap,on))continue;
+    for(var oi=0;oi<openMap[on].length;oi++)lone.push({e:openMap[on][oi],press:true});
+  }
+  return {bars:bars,lone:lone};
+}
+function edTlBarInfo(a,b){
+  var label=edTlKeyLabel(a.ev.name),dur=Math.max(0,b.t-a.t);
+  return {kind:'bar',a:a,b:b,label:label,desc:'按键 '+label+'：'+a.t.toFixed(1)+' → '+b.t.toFixed(1)+' ms（持续 '+dur.toFixed(1)+' ms）',tip:label+' · '+a.t.toFixed(1)+' → '+b.t.toFixed(1)+' ms · 持续 '+dur.toFixed(1)+' ms',clickEvent:a};
+}
+function edTlLoneInfo(e){
+  var label=edTlKeyLabel(e.ev.name);
+  return {kind:'event',e:e,label:label,tip:label+' · '+(e.ev.pressed?'按下':'松开')+' @ '+e.t.toFixed(1)+' ms',clickEvent:e};
+}
+function edTlHideTip(){var tip=document.getElementById('ed-tlx-tip');if(tip){tip.style.display='none';tip.textContent='';}}
+function edTlShowTip(text,clientX,clientY){
+  var tip=document.getElementById('ed-tlx-tip'),cv=document.getElementById('ed-tlx-canvas'),view=document.getElementById('ed-tlx-view');
+  if(!tip||!cv||!view||!text){edTlHideTip();return;}
+  tip.textContent=text;tip.style.display='block';
+  var rect=cv.getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top;
+  var tw=tip.offsetWidth,th=tip.offsetHeight,vw=view.clientWidth,sl=view.scrollLeft;
+  var left=x+12;
+  if(x-sl+12+tw>vw-4)left=x-tw-10;
+  if(left<sl+4)left=sl+4;
+  if(left+tw>sl+vw-4)left=Math.max(sl+4,sl+vw-4-tw);
+  var top=y-th-10;if(top<2)top=y+12;if(top+th>cv.clientHeight-2)top=Math.max(2,cv.clientHeight-th-2);
+  tip.style.left=Math.round(left)+'px';tip.style.top=Math.round(top)+'px';
+}
+function edTlHitAt(clientX,clientY){
+  var cv=document.getElementById('ed-tlx-canvas');if(!cv)return null;
+  var rect=cv.getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top,d=edTlData();
+  if(!d.evs.length)return null;
+  var near=edTlNearestAtX(x,10);
+  if(near){if(near.ev.type==='button')return edTlLoneInfo(near);return {kind:'event',e:near,clickEvent:near};}
+  var labels=ED.tlxLabelRects||[];
+  for(var i=0;i<labels.length;i++){var L=labels[i];if(x>=L.x-L.w/2-2&&x<=L.x+L.w/2+2&&y>=L.y-7&&y<=L.y+7)return L.info;}
+  var laneB=ED_TLX.BTN;
+  if(y>=laneB-10&&y<=laneB+10){
+    var pp=(cv.clientWidth-2*ED_TLX.PAD)/d.span,x0=ED_TLX.PAD,minT=d.minT;
+    function X(t){return x0+(t-minT)*pp;}
+    var bm=edTlButtonModel(d.evs);
+    for(var bi=0;bi<bm.bars.length;bi++){
+      var bar=bm.bars[bi],xa=X(bar.a.t),xb=Math.max(X(bar.b.t),xa+3);
+      if(x>=xa-3&&x<=xb+3){var inf=edTlBarInfo(bar.a,bar.b);inf.clickEvent=(xb-xa>=14&&Math.abs(x-xb)<=5)?bar.b:bar.a;return inf;}
+    }
+    for(var li=0;li<bm.lone.length;li++){var e=bm.lone[li].e,lx=X(e.t);if(Math.abs(x-lx)<=8)return edTlLoneInfo(e);}
+  }
+  return null;
+}
+function edTlData(){
+  var evs=ED.events;
+  var minT=evs.length?evs[0].t:0;
+  var maxT=evs.length?evs[evs.length-1].t:0;
+  var span=Math.max(1,maxT-minT);
+  var play=(ED.tlxPlayhead==null?minT:ED.tlxPlayhead);
+  if(play<minT)play=minT;
+  if(play>maxT)play=maxT;
+  return {evs:evs,minT:minT,maxT:maxT,span:span,play:play};
+}
+function edTlColors(){
+  var light=document.documentElement.getAttribute('data-theme')==='light';
+  if(light)return {bg:'#f7f8fa',grid:'rgba(20,30,50,.10)',text:'#5b6470',hint:'#1f6a40',bar:'#2f8a55',barEdge:'#1f6a40',rel:'#94a3b8',left:'#2f6fd0',right:'#b07018',play:'#c0392b',sel:'rgba(215,130,0,.14)',selLine:'rgba(215,130,0,.35)'};
+  return {bg:'#191919',grid:'rgba(255,255,255,.08)',text:'#9a9a9a',hint:'#8fd6a6',bar:'#3f8f5c',barEdge:'#62b47f',rel:'#7b8794',left:'#5a8fe0',right:'#d39a45',play:'#e05252',sel:'rgba(255,180,60,.14)',selLine:'rgba(255,180,60,.4)'};
+}
+function edTlTickLabel(t,step){
+  if(step>=1000){var s=t/1000;return (Math.abs(s-Math.round(s))<1e-6?String(Math.round(s)):s.toFixed(1))+'s';}
+  if(step<1)return t.toFixed(1)+'ms';
+  return Math.round(t)+'ms';
+}
+function edTlRoundRect(ctx,x,y,w,h,r){
+  r=Math.min(r,h/2,w/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function edTlRender(){
+  var cv=document.getElementById('ed-tlx-canvas');if(!cv||!ED.open)return;
+  var view=document.getElementById('ed-tlx-view');if(!view)return;
+  var H=ED_TLX.H,PAD=ED_TLX.PAD;
+  var avail=Math.max(140,view.clientWidth||140);
+  var dpr=window.devicePixelRatio||1;
+  var maxCss=Math.min(ED_TLX.MAXCSS,Math.floor(14000/dpr));
+  var zoom=Number(ED.tlxZoom)||1;if(zoom<1)zoom=1;
+  var maxZoom=Math.max(1,maxCss/avail);if(zoom>maxZoom)zoom=maxZoom;
+  ED.tlxZoom=zoom;
+  var cssW=Math.round(avail*zoom);if(cssW>maxCss)cssW=maxCss;if(cssW<avail)cssW=avail;
+  var pxW=Math.max(1,Math.round(cssW*dpr)),pxH=Math.max(1,Math.round(H*dpr));
+  if(cv.width!==pxW)cv.width=pxW;
+  if(cv.height!==pxH)cv.height=pxH;
+  cv.style.width=cssW+'px';cv.style.height=H+'px';
+  var ctx=cv.getContext('2d');if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  var C=edTlColors(),d=edTlData(),evs=d.evs,minT=d.minT,maxT=d.maxT,span=d.span,play=d.play;
+  var x0=PAD,x1=Math.max(PAD+20,cssW-PAD);
+  function X(t){return x0+(t-minT)/span*(x1-x0);}
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,H);
+  var readEl=document.getElementById('ed-tlx-read');
+  var zEl=document.getElementById('ed-tlx-zoom');
+  if(zEl)zEl.textContent=Math.round(zoom*100)+'%';
+  var bIn=document.getElementById('ed-tlx-zoom-in'),bOut=document.getElementById('ed-tlx-zoom-out'),bFit=document.getElementById('ed-tlx-fit');
+  var canZoom=evs.length>0;
+  if(bIn)bIn.disabled=!canZoom||avail*zoom>=maxCss-1;
+  if(bOut)bOut.disabled=!canZoom||zoom<=1.001;
+  if(bFit)bFit.disabled=!canZoom||zoom<=1.001;
+  var top=ED_TLX.AXIS,laneB=ED_TLX.BTN,laneL=ED_TLX.LEFT,laneR=ED_TLX.RIGHT;
+  if(!evs.length){
+    ED.tlxLabelRects=[];
+    if(readEl)readEl.textContent='当前宏为空';
+    ctx.fillStyle=C.grid;ctx.fillRect(x0,top,x1-x0,1);
+    ctx.fillStyle=C.text;ctx.font='12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('暂无事件：添加积木或录制后将在此显示时间轴',cssW/2,H/2+8);
+    return;
+  }
+  if(readEl)readEl.textContent='当前 '+play.toFixed(1)+' ms · '+evs.length+' 块 · 时长 '+(maxT-minT).toFixed(1)+' ms';
+  var bottom=H-5,pp=(x1-x0)/span;
+  ctx.fillStyle=C.grid;ctx.fillRect(x0,top,x1-x0,1);
+  ctx.fillRect(x0,laneB+10,x1-x0,1);
+  ctx.fillRect(x0,laneL+13,x1-x0,1);
+  var steps=[0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000];
+  var step=steps[steps.length-1];
+  for(var si=0;si<steps.length;si++){if(steps[si]*pp>=72){step=steps[si];break;}}
+  var first=Math.ceil((minT-1e-9)/step)*step;
+  var maxTicks=Math.max(2,Math.ceil(cssW/46));
+  ctx.font='10px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif';
+  ctx.textBaseline='alphabetic';
+  for(var k=0;k<maxTicks;k++){
+    var tt=first+k*step;if(tt>maxT+step*1e-6)break;
+    var tx=X(tt);if(tx<x0-1||tx>x1+1)continue;
+    ctx.fillStyle=C.grid;ctx.fillRect(tx,top,1,bottom-top);
+    var lab=edTlTickLabel(tt,step);
+    ctx.fillStyle=C.text;
+    if(tx-x0<26){ctx.textAlign='left';ctx.fillText(lab,x0,top-6);}
+    else if(x1-tx<26){ctx.textAlign='right';ctx.fillText(lab,x1,top-6);}
+    else{ctx.textAlign='center';ctx.fillText(lab,tx,top-6);}
+  }
+  for(var s=0;s<evs.length;s++){
+    if(ED.selected&&ED.selected.has(evs[s].id)){
+      var sx=X(evs[s].t);
+      ctx.fillStyle=C.sel;ctx.fillRect(Math.max(x0,sx-1.5),top,3,bottom-top);
+    }
+  }
+  var bm=edTlButtonModel(evs),bars=bm.bars,lone=bm.lone;
+  ctx.globalAlpha=0.92;
+  for(var q=0;q<bars.length;q++){
+    var xa=X(bars[q].a.t),xb=Math.max(X(bars[q].b.t),xa+3);
+    edTlRoundRect(ctx,xa,laneB-4,Math.max(2,xb-xa),8,3.5);
+    ctx.fillStyle=C.bar;ctx.fill();
+    ctx.fillStyle=C.barEdge;ctx.fillRect(xb-1,laneB-5.5,2,11);
+  }
+  for(var li=0;li<lone.length;li++){
+    var lx=X(lone[li].e.t);
+    ctx.fillStyle=lone[li].press?C.bar:C.rel;
+    ctx.fillRect(Math.max(x0,lx-1.5),laneB-5,3,10);
+  }
+  ctx.globalAlpha=1;
+  for(var ti=0;ti<evs.length;ti++){
+    var te=evs[ti];if(te.ev.type!=='stick')continue;
+    var stx=X(te.t);var isR=te.ev.stick==='right';var sty=isR?laneR:laneL;
+    var mag=Math.min(1,Math.hypot(Number(te.ev.h)||0,Number(te.ev.v)||0));
+    var rr=1.8+mag*2.6;
+    ctx.beginPath();ctx.arc(stx,sty,rr,0,Math.PI*2);
+    ctx.fillStyle=isR?C.right:C.left;ctx.globalAlpha=0.9;ctx.fill();ctx.globalAlpha=1;
+  }
+  /* 按键提示：在按键条/孤立标记上方绘制紧凑键名，两行避让并夹在绘图区内 */
+  var labelEntries=[];
+  for(var lb=0;lb<bars.length;lb++){
+    var lbar=bars[lb],lxa=X(lbar.a.t),lxb=Math.max(X(lbar.b.t),lxa+3);
+    labelEntries.push({x:(lxa+lxb)/2,label:edTlKeyLabel(lbar.a.ev.name),info:edTlBarInfo(lbar.a,lbar.b)});
+  }
+  for(var ll=0;ll<lone.length;ll++){
+    var le=lone[ll].e,llab=edTlKeyLabel(le.ev.name);
+    labelEntries.push({x:X(le.t),label:llab,info:edTlLoneInfo(le)});
+  }
+  labelEntries.sort(function(p,q){return p.x-q.x;});
+  ctx.save();
+  ctx.font='600 10px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  var placedLabels=[];
+  for(var lie=0;lie<labelEntries.length;lie++){
+    var len=labelEntries[lie],ltw=ctx.measureText(len.label).width,lhalf=ltw/2+3;
+    var lcx=Math.max(x0+lhalf,Math.min(x1-lhalf,len.x)),lrow=-1;
+    for(var lr=0;lr<2;lr++){
+      var lclash=false;
+      for(var lp=0;lp<placedLabels.length;lp++){
+        var lpv=placedLabels[lp];
+        if(lpv.row===lr&&Math.abs(lpv.x-lcx)<(lpv.w/2+lhalf+3)){lclash=true;break;}
+      }
+      if(!lclash){lrow=lr;break;}
+    }
+    if(lrow<0)continue;
+    var lcy=laneB-11-lrow*10;
+    ctx.strokeStyle=C.bg;ctx.lineWidth=3;ctx.strokeText(len.label,lcx,lcy);
+    ctx.fillStyle=C.hint;ctx.fillText(len.label,lcx,lcy);
+    placedLabels.push({x:lcx,y:lcy,w:lhalf*2,row:lrow,info:len.info,label:len.label});
+  }
+  ctx.restore();
+  ED.tlxLabelRects=placedLabels;
+  var px=X(play);
+  ctx.strokeStyle=C.play;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();
+  ctx.fillStyle=C.play;ctx.beginPath();ctx.arc(px,top,3.5,0,Math.PI*2);ctx.fill();
+}
+function edTlNearestAtX(x,limitPx){
+  var cv=document.getElementById('ed-tlx-canvas');if(!cv)return null;
+  var d=edTlData();if(!d.evs.length)return null;
+  var cssW=cv.clientWidth,x0=ED_TLX.PAD,x1=cssW-ED_TLX.PAD,pp=(x1-x0)/d.span;
+  var best=null,bestD=limitPx||10;
+  for(var i=0;i<d.evs.length;i++){
+    var dx=Math.abs(x0+(d.evs[i].t-d.minT)*pp-x);
+    if(dx<bestD){bestD=dx;best=d.evs[i];}
+  }
+  return best;
+}
+function edTlTimeFromX(x){
+  var cv=document.getElementById('ed-tlx-canvas');if(!cv)return null;
+  var d=edTlData(),cssW=cv.clientWidth,x0=ED_TLX.PAD,x1=cssW-ED_TLX.PAD;
+  var f=(x-x0)/(x1-x0);if(f<0)f=0;if(f>1)f=1;
+  return d.minT+f*d.span;
+}
+function edTlDescribe(ev){
+  if(!ev)return '';
+  if(ev.ev.type==='button')return '按键 '+ev.ev.name+(ev.ev.pressed?' 按下':' 松开');
+  return (ev.ev.stick==='right'?'右摇杆':'左摇杆')+' ('+(+ev.ev.h).toFixed(2)+', '+(+ev.ev.v).toFixed(2)+')';
+}
+function edTlUpdateHover(clientX,clientY){
+  var cv=document.getElementById('ed-tlx-canvas'),el=document.getElementById('ed-tlx-hover');if(!cv||!el)return;
+  var rect=cv.getBoundingClientRect(),x=clientX-rect.left,d=edTlData();
+  if(!d.evs.length){el.textContent='暂无事件';cv.style.cursor='crosshair';edTlHideTip();return;}
+  var hit=edTlHitAt(clientX,clientY);
+  if(!hit){
+    el.textContent='光标 '+(edTlTimeFromX(x)||0).toFixed(1)+' ms';
+    cv.style.cursor='crosshair';edTlHideTip();return;
+  }
+  if(hit.kind==='bar'){
+    el.textContent=hit.desc;cv.style.cursor='pointer';edTlShowTip(hit.tip,clientX,clientY);
+  }else{
+    var near=hit.e;
+    el.textContent='靠近：'+edTlDescribe(near)+' @ '+near.t.toFixed(1)+' ms';
+    if(near.ev.type==='button'){cv.style.cursor='pointer';edTlShowTip(hit.tip,clientX,clientY);}
+    else{cv.style.cursor='crosshair';edTlHideTip();}
+  }
+}
+function edTlScrub(clientX,selectNearest,clientY){
+  var cv=document.getElementById('ed-tlx-canvas');if(!cv)return;
+  var d=edTlData();if(!d.evs.length)return;
+  var rect=cv.getBoundingClientRect(),x=clientX-rect.left;
+  var hit=null;
+  if(selectNearest){var cy=(clientY==null?rect.top+ED_TLX.BTN:clientY);hit=edTlHitAt(clientX,cy);}
+  if(selectNearest&&hit){
+    var target=hit.clickEvent||(hit.kind==='bar'?hit.a:hit.e);
+    ED.tlxPlayhead=target.t;edJumpTo(target.id);
+    var el=document.getElementById('ed-tlx-hover');if(el)el.textContent='已定位：'+edTlDescribe(target)+' @ '+target.t.toFixed(1)+' ms';
+    edTlHideTip();cv.style.cursor='crosshair';return;
+  }
+  var time=edTlTimeFromX(x);ED.tlxPlayhead=edRoundT(time);
+  edTlRender();
+  var hov=document.getElementById('ed-tlx-hover');if(hov)hov.textContent='定位到 '+ED.tlxPlayhead.toFixed(1)+' ms';
+  edTlHideTip();cv.style.cursor='crosshair';
+}
+function edTlPointerDown(e){
+  if(ED.recording)return;
+  if(e.pointerType==='touch'||e.button!==0)return;
+  var cv=document.getElementById('ed-tlx-canvas');if(!cv)return;
+  e.preventDefault();
+  edTlHideTip();cv.style.cursor='crosshair';
+  ED.tlxDrag={id:e.pointerId};
+  try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  edTlScrub(e.clientX,false);
+}
+function edTlPointerMove(e){
+  if(ED.tlxDrag&&ED.tlxDrag.id===e.pointerId){edTlScrub(e.clientX,false);return;}
+  edTlUpdateHover(e.clientX,e.clientY);
+}
+function edTlPointerUp(e){
+  if(ED.tlxDrag&&ED.tlxDrag.id===e.pointerId){
+    ED.tlxDrag=null;
+    try{var cv=document.getElementById('ed-tlx-canvas');if(cv&&cv.releasePointerCapture)cv.releasePointerCapture(e.pointerId);}catch(err){}
+    edTlScrub(e.clientX,true,e.clientY);
+  }
+}
+function edTlPointerCancel(e){if(ED.tlxDrag&&ED.tlxDrag.id===e.pointerId)ED.tlxDrag=null;edTlHideTip();}
+function edTlClick(e){if(ED.recording)return;edTlScrub(e.clientX,true,e.clientY);}
+function edTlPointerLeave(e){
+  if(ED.tlxDrag)return;
+  var el=document.getElementById('ed-tlx-hover');if(el)el.textContent=ED_TLX_HINT;
+  var cv=document.getElementById('ed-tlx-canvas');if(cv)cv.style.cursor='crosshair';
+  edTlHideTip();
+}
+function edTlZoom(factor){
+  if(ED.recording)return;
+  edTlHideTip();
+  var cv=document.getElementById('ed-tlx-canvas'),view=document.getElementById('ed-tlx-view');if(!cv||!view)return;
+  var d=edTlData();if(!d.evs.length)return;
+  var avail=Math.max(140,view.clientWidth||140);
+  var dpr=window.devicePixelRatio||1,maxCss=Math.min(ED_TLX.MAXCSS,Math.floor(14000/dpr));
+  if(factor===1){ED.tlxZoom=1;edTlRender();view.scrollLeft=0;return;}
+  var oldZoom=ED.tlxZoom||1,oldW=cv.clientWidth||Math.round(avail*oldZoom),pad=ED_TLX.PAD;
+  var oldX0=pad,oldX1=oldW-pad,centerX=view.scrollLeft+view.clientWidth/2;
+  var f=(centerX-oldX0)/Math.max(1,oldX1-oldX0);if(f<0)f=0;if(f>1)f=1;
+  var centerT=d.minT+f*d.span;
+  var nz=oldZoom*(factor||1);if(nz<1)nz=1;
+  var maxZoom=Math.max(1,maxCss/avail);if(nz>maxZoom)nz=maxZoom;
+  if(Math.abs(nz-oldZoom)<1e-6)return;
+  ED.tlxZoom=nz;edTlRender();
+  var nw=cv.clientWidth,nx=pad+(centerT-d.minT)/d.span*Math.max(1,nw-2*pad);
+  view.scrollLeft=Math.max(0,nx-view.clientWidth/2);
+}
+function edTlRevealPlayhead(){
+  var cv=document.getElementById('ed-tlx-canvas'),view=document.getElementById('ed-tlx-view');if(!cv||!view)return;
+  var d=edTlData();if(!d.evs.length)return;
+  var cssW=cv.clientWidth,pad=ED_TLX.PAD;
+  var x=pad+(d.play-d.minT)/d.span*Math.max(1,cssW-2*pad);
+  if(x<view.scrollLeft+24)view.scrollLeft=Math.max(0,x-60);
+  else if(x>view.scrollLeft+view.clientWidth-24)view.scrollLeft=Math.min(Math.max(0,cssW-view.clientWidth),x-view.clientWidth+60);
+}
+(function(){
+  var timer=null;
+  window.addEventListener('resize',function(){
+    if(typeof ED==='undefined'||!ED.open)return;
+    if(typeof currentView!=='undefined'&&currentView!=='editor')return;
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(function(){edTlRender();},120);
+  });
+})();
 function edRender(){
   if(!ED.open)return;
   var evs=ED.events,total=evs.length;
@@ -1333,6 +1957,7 @@ function edRender(){
   if(scopeEl)scopeEl.textContent='作用范围: '+(ED.selected.size?('已选 '+ED.selected.size+' 块'):(ED.filter==='all'?('全部 '+total+' 块'):('当前筛选 '+vis.length+' 块')));
   edRenderTiming(analysis);
   edUpdateRecUi();
+  edTlRender();
 }
 
 function edToggleSel(id,checked){if(checked)ED.selected.add(id);else ED.selected.delete(id);edRender();}
@@ -1342,7 +1967,9 @@ function edJumpTo(id){
   var inVisible=edVisible().some(function(e){return e.id===id;});
   if(!inVisible){ED.filter='all';document.getElementById('ed-filter').value='all';}
   ED.selected=new Set([id]);
+  var _tlxEv=edFind(id);if(_tlxEv)ED.tlxPlayhead=_tlxEv.t;
   edRender();
+  edTlRevealPlayhead();
   var row=document.querySelector('#ed-blocks .ed-block[data-bid="'+id+'"]');
   if(row&&row.scrollIntoView)row.scrollIntoView({block:'center'});
 }
@@ -1508,6 +2135,321 @@ function edFixOpenButtons(){
   });
   ED.selected=new Set(added);
   edAfterChange('已在末尾补齐 '+h.names.length+' 个按键松开积木');
+}
+
+/* ---------- 宏辅助与生成工具 ---------- */
+function edHelpInit(){
+  var tb=document.getElementById('ed-help-turbo-btn');if(tb&&!tb.options.length)tb.innerHTML=edBtnOpts('a');
+  var rf=document.getElementById('ed-help-replace-from');if(rf&&!rf.options.length)rf.innerHTML=edBtnOpts('a');
+  var rt=document.getElementById('ed-help-replace-to');if(rt&&!rt.options.length)rt.innerHTML=edBtnOpts('b');
+}
+function edHelpReady(){
+  if(!ED.open)return false;
+  if(ED.recording){edNotify('录制中，请先停止录制再使用宏辅助工具',true);return false;}
+  return true;
+}
+function edHelpBegin(){if(ED.previewing)edStopPreview(true);}
+function edHelpVal(id){var el=document.getElementById(id);return edStrictNum(el?el.value:'');}
+function edHelpInt(id,label,min,max){
+  var v=edHelpVal(id);
+  if(!isFinite(v)||Math.floor(v)!==v||v<min||v>max){edNotify(label+' 必须是 '+min+'–'+max+' 的整数',true);return null;}
+  return v;
+}
+function edHelpRound3(v){return Math.round(v*1000)/1000;}
+function edHelpSetFilterAll(){ED.filter='all';var f=document.getElementById('ed-filter');if(f)f.value='all';}
+
+function edHelpTurbo(){
+  if(!edHelpReady())return;
+  var btn=document.getElementById('ed-help-turbo-btn').value;
+  if(SWITCH_BTNS.indexOf(btn)<0){edNotify('连点按键无效: '+btn,true);return;}
+  var n=edHelpInt('ed-help-turbo-count','连点次数',1,5000);if(n===null)return;
+  var hold=edHelpVal('ed-help-turbo-hold'),rel=edHelpVal('ed-help-turbo-release'),delay=edHelpVal('ed-help-turbo-delay');
+  if(!isFinite(hold)||hold<0||hold>600000){edNotify('按住时长必须是 0–600000ms 的数字',true);return;}
+  if(!isFinite(rel)||rel<0||rel>600000){edNotify('松开时长必须是 0–600000ms 的数字',true);return;}
+  if(!isFinite(delay)||delay<0||delay>3600000){edNotify('前导间隔必须是 0–3600000ms 的数字',true);return;}
+  if(ED.events.length+n*2>200000){edNotify('生成后总块数将超过 200000 块上限，已取消',true);return;}
+  edHelpBegin();edPushUndo();
+  var base=ED.events.length?ED.events[ED.events.length-1].t:0;
+  var t=edRoundT(base+delay),ids=[];
+  for(var i=0;i<n;i++){
+    var p={id:ED.nextId++,t:t,ev:{type:'button',name:btn,pressed:true}};
+    var r={id:ED.nextId++,t:edRoundT(t+hold),ev:{type:'button',name:btn,pressed:false}};
+    ED.events.push(p,r);ids.push(p.id,r.id);
+    t=edRoundT(t+hold+rel);
+  }
+  ED.selected=new Set(ids);edHelpSetFilterAll();
+  edAfterChange('已生成 '+n+' 次连点（按键 '+btn+'，按住 '+edFmtT(hold)+'ms / 松开 '+edFmtT(rel)+'ms，共 '+ids.length+' 块，起点 @'+edFmtT(edFind(ids[0]).t)+'ms）');
+  edScrollToBlock(ids[0]);
+}
+
+function edHelpFps(){
+  if(!edHelpReady())return;
+  if(!ED.events.length){edNotify('没有积木',true);return;}
+  var frame=1000/60,plan=[],moved=0,maxD=0;
+  ED.events.forEach(function(e){
+    var nt=edRoundT(Math.round(e.t/frame)*frame),d=Math.abs(nt-e.t);
+    if(d>1e-9)moved++;
+    if(d>maxD)maxD=d;
+    plan.push(nt);
+  });
+  if(!moved){edNotify('所有时间戳已经在 60 FPS 帧网格上（16.667ms）');return;}
+  edHelpBegin();edPushUndo();
+  for(var i=0;i<ED.events.length;i++)ED.events[i].t=plan[i];
+  edAfterChange('已对齐到 60 FPS 帧网格：共 '+plan.length+' 块，调整 '+moved+' 块，最大偏移 '+edFmtT(maxD)+'ms');
+}
+
+function edHelpSpeed(){
+  if(!edHelpReady())return;
+  var f=edHelpVal('ed-help-speed-val');
+  if(!isFinite(f)||f<=0||Math.abs(f-1)<1e-9){edNotify('倍率必须是不等于 1 的正数（例如 0.8 = 时间×0.8 加速，1.2 = 时间×1.2 慢放）',true);return;}
+  var ids=edScopeIds();
+  if(!ids.length){edNotify('没有可缩放的积木',true);return;}
+  var set=new Set(ids),base=Infinity;
+  ED.events.forEach(function(e){if(set.has(e.id)&&e.t<base)base=e.t;});
+  var plan=[],moved=0;
+  ED.events.forEach(function(e){
+    var nt=e.t;
+    if(set.has(e.id)){
+      nt=edRoundT(base+(e.t-base)*f);
+      if(Math.abs(nt-e.t)>1e-9)moved++;
+    }
+    plan.push(nt);
+  });
+  if(!moved){edNotify('作用范围内的时间戳没有变化（例如只包含一块积木）');return;}
+  edHelpBegin();edPushUndo();
+  for(var i=0;i<ED.events.length;i++)ED.events[i].t=plan[i];
+  edAfterChange('已按 '+f+'x 倍率缩放 '+ids.length+' 块积木（'+(f<1?'时间×'+f+'，快进':'时间×'+f+'，慢放')+'）');
+}
+
+function edHelpInsertGap(){
+  if(!edHelpReady())return;
+  if(!ED.events.length){edNotify('没有积木',true);return;}
+  var T=edHelpVal('ed-help-gap-at'),G=edHelpVal('ed-help-gap-size');
+  if(!isFinite(T)||T<0){edNotify('插入时刻必须是非负数字（ms）',true);return;}
+  if(!isFinite(G)||G<=0||G>3600000){edNotify('空隙时长必须是 0–3600000ms 的正数',true);return;}
+  var hit=0;
+  ED.events.forEach(function(e){if(e.t>=T-1e-9)hit++;});
+  if(!hit){edNotify('该时刻之后没有积木可后移',true);return;}
+  edHelpBegin();edPushUndo();
+  ED.events.forEach(function(e){if(e.t>=T-1e-9)e.t=edRoundT(e.t+G);});
+  edAfterChange('已在 '+edFmtT(T)+'ms 处插入 '+edFmtT(G)+'ms 空隙，后移 '+hit+' 块积木');
+}
+
+function edHelpReplace(){
+  if(!edHelpReady())return;
+  var from=document.getElementById('ed-help-replace-from').value;
+  var to=document.getElementById('ed-help-replace-to').value;
+  if(SWITCH_BTNS.indexOf(from)<0||SWITCH_BTNS.indexOf(to)<0){edNotify('按键名无效',true);return;}
+  if(from===to){edNotify('原按键与替换为相同，无需替换');return;}
+  var ids=edScopeIds();
+  if(!ids.length){edNotify('没有可替换的积木',true);return;}
+  var set=new Set(ids),count=0;
+  ED.events.forEach(function(e){if(set.has(e.id)&&e.ev.type==='button'&&e.ev.name===from)count++;});
+  if(!count){edNotify('作用范围内没有按键「'+from+'」的事件',true);return;}
+  edHelpBegin();edPushUndo();
+  ED.events.forEach(function(e){if(set.has(e.id)&&e.ev.type==='button'&&e.ev.name===from)e.ev.name=to;});
+  edAfterChange('已将 '+count+' 块按键事件由 '+from+' 替换为 '+to);
+}
+
+function edHelpStickSmooth(){
+  if(!edHelpReady())return;
+  var dz=edHelpVal('ed-help-noise-dead');
+  var w=edHelpInt('ed-help-noise-window','平滑窗口',1,20);if(w===null)return;
+  if(!isFinite(dz)||dz<0||dz>1){edNotify('死区必须是 0–1 之间的数字',true);return;}
+  var stickCount=0;ED.events.forEach(function(e){if(e.ev.type==='stick')stickCount++;});
+  if(!stickCount){edNotify('没有摇杆积木',true);return;}
+  if(dz===0&&w===1){edNotify('死区为 0 且平滑窗口为 1，没有可处理的内容');return;}
+  var st={left:{sh:null,sv:null,lh:null,lv:null,has:false},right:{sh:null,sv:null,lh:null,lv:null,has:false}};
+  var plan=[],dropped=0,changed=0;
+  for(var i=0;i<ED.events.length;i++){
+    var e=ED.events[i];
+    if(e.ev.type!=='stick'){plan.push({e:e,stick:false});continue;}
+    var ev=e.ev,side=ev.stick==='right'?'right':'left',s=st[side];
+    var h=edClamp(ev.h),v=edClamp(ev.v);
+    var mag=Math.sqrt(h*h+v*v);
+    var nh=mag<=dz+1e-12?0:h,nv=mag<=dz+1e-12?0:v;
+    if(w>1){
+      if(nh===0&&nv===0){s.sh=0;s.sv=0;}
+      else if(s.sh===null){s.sh=nh;s.sv=nv;}
+      else{s.sh=s.sh+(nh-s.sh)/w;s.sv=s.sv+(nv-s.sv)/w;}
+      nh=edHelpRound3(s.sh);nv=edHelpRound3(s.sv);
+    }else{s.sh=null;s.sv=null;}
+    var same=s.has&&Math.abs(nh-s.lh)<1e-9&&Math.abs(nv-s.lv)<1e-9;
+    s.lh=nh;s.lv=nv;s.has=true;
+    if(same){dropped++;continue;}
+    if(Math.abs(nh-ev.h)>1e-6||Math.abs(nv-ev.v)>1e-6)changed++;
+    plan.push({e:e,stick:true,h:nh,v:nv});
+  }
+  if(!dropped&&!changed){edNotify('摇杆数据无需降噪');return;}
+  edHelpBegin();edPushUndo();
+  var keep=new Set();
+  for(var j=0;j<plan.length;j++){
+    var p=plan[j];keep.add(p.e.id);
+    if(p.stick){p.e.ev.h=p.h;p.e.ev.v=p.v;}
+  }
+  ED.events=plan.map(function(p){return p.e;});
+  Array.from(ED.selected).forEach(function(id){if(!keep.has(id))ED.selected.delete(id);});
+  edAfterChange('摇杆降噪完成：调整 '+changed+' 块，移除 '+dropped+' 个重复/死区/平滑后不变块（死区 '+dz+'，平滑窗口 '+w+'）');
+}
+
+function edHelpLoop(){
+  if(!edHelpReady())return;
+  if(!ED.events.length){edNotify('没有积木',true);return;}
+  var rounds=edHelpInt('ed-help-loop-count','总轮数',2,500);if(rounds===null)return;
+  var gap=edHelpVal('ed-help-loop-gap');
+  if(!isFinite(gap)||gap<0||gap>3600000){edNotify('轮次间隔必须是 0–3600000ms 的数字',true);return;}
+  if(ED.events.length*rounds>200000){edNotify('生成后总块数将超过 200000 块上限，已取消',true);return;}
+  var base=ED.events.map(function(e){return {t:e.t,ev:edCloneEv(e.ev)};});
+  var span=edRoundT(base[base.length-1].t-base[0].t);
+  if(span<=0&&gap<=0){edNotify('单事件宏需要设置大于 0 的轮次间隔，否则各轮会完全重叠',true);return;}
+  edHelpBegin();edPushUndo();
+  var added=[];
+  for(var k=1;k<rounds;k++){
+    var shift=edRoundT(k*(span+gap));
+    for(var i=0;i<base.length;i++){
+      var ne={id:ED.nextId++,t:edRoundT(base[i].t+shift),ev:edCloneEv(base[i].ev)};
+      ED.events.push(ne);added.push(ne.id);
+    }
+  }
+  ED.selected=new Set(added);edHelpSetFilterAll();
+  edAfterChange('已生成 '+rounds+' 轮循环：新增 '+added.length+' 块（轮次间隔 '+edFmtT(gap)+'ms，每轮 '+base.length+' 块）');
+  edScrollToBlock(added[0]);
+}
+
+
+/* ---------- 精细摇杆罗盘圆盘 ---------- */
+var edCompassDragging = false;
+var edCompassPointerId = null;
+
+function edCompassMaxR(rect){
+  var knob = document.getElementById('ed-pal-compass-knob');
+  var kr = knob ? knob.offsetWidth / 2 : 9;
+  return Math.max(8, (rect.width / 2) - kr - 2);
+}
+
+function edCompassSet(h, v){
+  h = edClamp(edStrictNum(h)); v = edClamp(edStrictNum(v));
+  if (!isFinite(h)) h = 0;
+  if (!isFinite(v)) v = 0;
+  var mag = Math.sqrt(h * h + v * v);
+  if (mag > 1) { h /= mag; v /= mag; mag = 1; }
+  var compass = document.getElementById('ed-pal-compass');
+  var knob = document.getElementById('ed-pal-compass-knob');
+  var line = document.getElementById('ed-pal-compass-line');
+  var hi = document.getElementById('ed-pal-h'), vi = document.getElementById('ed-pal-v');
+  var hOut = Math.round(h * 1000) / 1000, vOut = Math.round(v * 1000) / 1000;
+  if (hi) hi.value = String(hOut);
+  if (vi) vi.value = String(vOut);
+  var maxR = 36;
+  if (compass) {
+    var rect = compass.getBoundingClientRect();
+    if (rect.width > 0) maxR = edCompassMaxR(rect);
+  }
+  var dx = h * maxR, dy = -v * maxR; // V 向上为正，屏幕 Y 向下
+  if (knob) {
+    knob.style.transform = 'translate(calc(-50% + ' + dx.toFixed(2) + 'px), calc(-50% + ' + dy.toFixed(2) + 'px))';
+  }
+  var theta = mag > 0 ? (Math.atan2(h, v) * 180 / Math.PI + 360) % 360 : 0;
+  if (line) {
+    line.style.width = (mag * maxR).toFixed(2) + 'px';
+    line.style.transform = 'rotate(' + ((Math.atan2(h, v) - Math.PI / 2) * 180 / Math.PI).toFixed(2) + 'deg)';
+  }
+  var angle = (theta >= 359.95) ? 0 : theta;
+  var force = mag * 100;
+  var angleEl = document.getElementById('ed-pal-angle');
+  var forceEl = document.getElementById('ed-pal-force');
+  var coordsEl = document.getElementById('ed-pal-coords');
+  if (angleEl) angleEl.textContent = angle.toFixed(1) + '°';
+  if (forceEl) forceEl.textContent = force.toFixed(1) + '%';
+  if (coordsEl) coordsEl.textContent = 'H ' + hOut.toFixed(3) + ' · V ' + vOut.toFixed(3);
+  if (compass) {
+    compass.setAttribute('aria-valuetext', '角度 ' + angle.toFixed(1) + '°，力度 ' + force.toFixed(1) + '%，H ' + hOut.toFixed(3) + '，V ' + vOut.toFixed(3));
+    compass.setAttribute('aria-valuenow', angle.toFixed(1));
+  }
+}
+
+function edCompassSyncFromInputs(){
+  var hi = document.getElementById('ed-pal-h'), vi = document.getElementById('ed-pal-v');
+  var h = hi ? edStrictNum(hi.value) : 0, v = vi ? edStrictNum(vi.value) : 0;
+  edCompassSet(isFinite(h) ? h : 0, isFinite(v) ? v : 0);
+}
+
+function edCompassFromPoint(e){
+  var compass = document.getElementById('ed-pal-compass');
+  if (!compass) return;
+  var rect = compass.getBoundingClientRect();
+  if (rect.width <= 0) return;
+  var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  var maxR = edCompassMaxR(rect);
+  var dx = e.clientX - cx, dy = e.clientY - cy;
+  var mag = Math.sqrt(dx * dx + dy * dy);
+  if (mag > maxR) { dx = dx * maxR / mag; dy = dy * maxR / mag; mag = maxR; }
+  edCompassSet(dx / maxR, -dy / maxR);
+}
+
+function edCompassDown(e){
+  if (typeof ED !== 'undefined' && ED.recording) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  var compass = document.getElementById('ed-pal-compass');
+  if (!compass) return;
+  e.preventDefault();
+  edCompassDragging = true;
+  edCompassPointerId = e.pointerId;
+  compass.classList.add('dragging');
+  try { compass.setPointerCapture(e.pointerId); } catch (err) {}
+  edCompassFromPoint(e);
+}
+
+function edCompassMove(e){
+  if (!edCompassDragging) return;
+  if (edCompassPointerId !== null && e.pointerId !== undefined && e.pointerId !== edCompassPointerId) return;
+  e.preventDefault();
+  edCompassFromPoint(e);
+}
+
+function edCompassUp(e){
+  if (!edCompassDragging) return;
+  if (e && edCompassPointerId !== null && e.pointerId !== undefined && e.pointerId !== edCompassPointerId) return;
+  edCompassDragging = false;
+  var compass = document.getElementById('ed-pal-compass');
+  if (compass) {
+    compass.classList.remove('dragging');
+    if (e && edCompassPointerId !== null) { try { compass.releasePointerCapture(edCompassPointerId); } catch (err) {} }
+  }
+  edCompassPointerId = null;
+}
+
+function edCompassLost(e){
+  if (!edCompassDragging) return;
+  edCompassDragging = false;
+  edCompassPointerId = null;
+  var compass = document.getElementById('ed-pal-compass');
+  if (compass) compass.classList.remove('dragging');
+}
+
+function edCompassCenter(){
+  edCompassSet(0, 0);
+}
+
+function edCompassKey(e){
+  var hi = document.getElementById('ed-pal-h'), vi = document.getElementById('ed-pal-v');
+  var h = hi ? edStrictNum(hi.value) : 0, v = vi ? edStrictNum(vi.value) : 0;
+  if (!isFinite(h)) h = 0;
+  if (!isFinite(v)) v = 0;
+  var step = e.shiftKey ? 0.01 : 0.05;
+  var handled = true;
+  if (e.key === 'ArrowRight') h += step;
+  else if (e.key === 'ArrowLeft') h -= step;
+  else if (e.key === 'ArrowUp') v += step;
+  else if (e.key === 'ArrowDown') v -= step;
+  else if (e.key === 'Home') { h = 0; v = 0; }
+  else if (e.key === 'PageUp') { var m1 = Math.sqrt(h * h + v * v); if (m1 < 1e-6) { v = 0.5; } else { var k1 = Math.min(1, m1 + 0.1) / m1; h *= k1; v *= k1; } }
+  else if (e.key === 'PageDown') { var m2 = Math.sqrt(h * h + v * v); if (m2 > 1e-6) { var k2 = Math.max(0, m2 - 0.1) / m2; h *= k2; v *= k2; } }
+  else handled = false;
+  if (!handled) return;
+  e.preventDefault();
+  e.stopPropagation();
+  edCompassSet(h, v);
 }
 
 /* ---------- 积木盒 / 拖拽 ---------- */
@@ -1804,7 +2746,7 @@ function openMacroEditor(kind,index){
   }
   var norm;
   try{norm=edValidateRaw(src);}catch(e){showToast('宏数据无法编辑: '+e.message);return;}
-  ED.open=true;ED.target={kind:kind,index:index};ED.name=name;ED.file='';ED.filter='all';ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.drag=null;ED.recording=false;ED.macroRev=macroRev;
+  ED.open=true;ED.target={kind:kind,index:index};ED.name=name;ED.file='';ED.filter='all';ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.drag=null;ED.recording=false;ED.macroRev=macroRev;ED.tlxZoom=1;ED.tlxPlayhead=null;ED.tlxDrag=null;
   edFromClean(norm);
   if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock();
   document.getElementById('ed-filter').value='all';
@@ -1823,7 +2765,7 @@ function edClose(){
   if(ED.dirty&&!confirm('有未应用的修改，关闭将丢弃。确定关闭？'))return;
   if(ED.previewing)edStopPreview(true);
   document.getElementById('ed-overlay').classList.remove('open');
-  ED.open=false;ED.target=null;ED.events=[];ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.name='';ED.file='';ED.drag=null;ED.recording=false;ED.macroRev=macroRev;
+  ED.open=false;ED.target=null;ED.events=[];ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.name='';ED.file='';ED.drag=null;ED.recording=false;ED.macroRev=macroRev;ED.tlxZoom=1;ED.tlxPlayhead=null;ED.tlxDrag=null;
   _setView('main');
 }
 function edStopPreview(silent){
@@ -1923,8 +2865,10 @@ function edInit(){
   if(st){st.value='left';}
   var st8=document.getElementById('ed-pal-dir-stick');
   if(st8){st8.value='left';}
+  edCompassSyncFromInputs();
   edBindPadStick('ed-pad-lstick','ed-pad-lknob','left');
   edBindPadStick('ed-pad-rstick','ed-pad-rknob','right');
+  edHelpInit();
   edSyncInputToMode(mode);
   edUpdateRecUi();
   _setView('main');
@@ -1944,6 +2888,7 @@ function _setView(name){
   if(eb){eb.classList.toggle('active',isEditor);eb.setAttribute('aria-selected',isEditor.toString());}
   var ov=document.getElementById('ed-overlay');if(ov)ov.classList.toggle('open',isEditor&&typeof ED!=='undefined'&&ED.open);
   if(isEditor&&typeof edUpdateRecUi==='function'&&typeof ED!=='undefined'&&ED.open)edUpdateRecUi();
+  if(isEditor&&typeof ED!=='undefined'&&ED.open){edTlRender();edTlRevealPlayhead();edCompassSyncFromInputs();}
   if(typeof window!=='undefined'&&window.scrollTo)window.scrollTo(0,0);
 }
 function edSyncCurrentFromMain(){
@@ -2116,7 +3061,7 @@ function edUpdateRecUi(){
   var pad=document.getElementById('ed-rec-pad');if(pad)pad.style.display=(ED.recording&&src==='virtual')?'flex':'none';
   var headBtns=document.querySelectorAll('#ed-overlay .ed-head button:not([data-theme-toggle])');
   for(var i=0;i<headBtns.length;i++)headBtns[i].inert=!!ED.recording;
-  var locks=document.querySelectorAll('#ed-overlay .ed-bar, #ed-overlay .ed-palette, #ed-overlay .ed-toolbar, #ed-overlay .ed-bulk, #ed-blocks-wrap');
+  var locks=document.querySelectorAll('#ed-overlay .ed-bar, #ed-overlay .ed-palette, #ed-overlay .ed-toolbar, #ed-overlay .ed-bulk, #ed-overlay .ed-helpers, #ed-overlay .ed-tlx, #ed-blocks-wrap');
   for(var j=0;j<locks.length;j++)locks[j].inert=!!ED.recording;
   var ml=document.getElementById('ed-rec-mode-label');if(ml)ml.textContent=edInputModeName();
   var tip=document.getElementById('ed-rec-input-tip');
@@ -2199,6 +3144,7 @@ function applyTheme(theme,save){
   document.documentElement.setAttribute('data-theme',theme);
   var meta=document.getElementById('theme-color');if(meta)meta.content=theme==='light'?'#f4f5f7':'#1a1a1a';
   updateThemeButtons();
+  var _tlxOv=document.getElementById('ed-overlay');if(_tlxOv&&_tlxOv.classList.contains('open'))edTlRender();
   if(save){try{localStorage.setItem('switch_ui_theme',theme);}catch(e){}}
 }
 function toggleTheme(){applyTheme(currentTheme()==='light'?'dark':'light',true);}
