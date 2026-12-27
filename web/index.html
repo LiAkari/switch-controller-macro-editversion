@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch 手柄</title>
+<meta name="theme-color" id="theme-color" content="#1a1a1a">
+<script>
+(function(){
+  var t='dark';
+  try{
+    var s=localStorage.getItem('switch_ui_theme');
+    if(s==='light'||s==='dark')t=s;
+    else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)t='light';
+  }catch(e){}
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#1a1a1a;color:#bbb;font-size:13px}
+.wrap{padding:10px;max-width:100%}
+.header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.header h1{font-size:15px;font-weight:600;color:#eee}
+.status{padding:3px 8px;border-radius:3px;font-size:11px}
+.status.ok{background:#1a3a1a;color:#5f5;border:1px solid #2a2}
+.status.err{background:#3a1a1a;color:#f55;border:1px solid #a22}
+.status.wait{background:#3a3a1a;color:#fc5;border:1px solid #aa2}
+.cols{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1;min-width:300px}
+.col-narrow{flex:0 0 320px}
+.panel{background:#242424;border:1px solid #333;border-radius:4px;padding:10px;margin-bottom:10px}
+.panel-title{font-size:11px;color:#777;margin-bottom:8px;border-bottom:1px solid #333;padding-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:5px}
+.row label{font-size:11px;color:#777;min-width:40px}
+button{background:#333;color:#bbb;border:1px solid #444;padding:5px 10px;border-radius:3px;cursor:pointer;font-size:12px}
+button:hover{background:#3a3a3a}
+button.active{background:#284;border-color:#3a5;color:#7d9}
+button.rec-active{background:#622;border-color:#844}
+input[type=number]{width:48px;padding:4px;background:#1a1a1a;border:1px solid #444;border-radius:3px;color:#ddd;font-size:12px;text-align:center}
+.controller{max-width:580px;margin:0 auto}
+.shoulders{display:flex;justify-content:space-between;margin-bottom:20px;padding:0 20px}
+.shoulders>div{display:flex;gap:8px}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:0 10px}
+.middle-btns{display:flex;flex-direction:row;gap:16px;align-items:center;justify-content:center;padding:0 30px}
+.bottom-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:0 10px}
+.bind-area{margin-top:10px}
+.bind-area.hidden{display:none}
+.switch-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:8px}
+.switch-grid button{padding:4px;font-size:10px}
+.switch-grid button.selected{background:#36a;color:#fff}
+.kb-layout{display:flex;flex-direction:column;gap:3px;align-items:center}
+.kb-row{display:flex;gap:3px}
+.kb-key{width:30px;height:30px;background:#2a2a2a;border:1px solid #444;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;position:relative}
+.kb-key .bl{font-size:7px;color:#0a6;position:absolute;bottom:1px}
+.kb-key.wide{width:60px}
+.gp-layout{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.gp-btn{width:44px;height:44px;background:#2a2a2a;border:1px solid #444;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;position:relative}
+.gp-btn .bl{font-size:7px;color:#0a6}
+.stick{width:120px;height:120px;border:1px solid #444;border-radius:50%;position:relative;background:#1a1a1a;touch-action:none}
+.knob{width:36px;height:36px;background:#36a;border-radius:50%;position:absolute;top:42px;left:42px}
+.stick-area{text-align:center}
+.stick-area button{margin-top:6px;font-size:11px;padding:4px 10px}
+.dpad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px}
+.dpad button{padding:0;font-size:16px;background:#2a2a2a}
+.abxy{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px}
+.abxy button{padding:0;font-size:16px;background:#2a2a2a}
+.map-table{max-height:200px;overflow-y:auto}
+.map-item{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #2a2a2a}
+.map-item span{min-width:70px;font-family:monospace;font-size:11px}
+.map-item select{background:#1a1a1a;border:1px solid #444;color:#ddd;border-radius:3px;padding:3px;font-size:11px}
+.map-item button{padding:2px 6px;font-size:10px;background:#3a1a1a}
+.macro-item{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;background:#1e1e1e;border-radius:3px;margin-bottom:3px;font-size:12px}
+.macro-item button{padding:2px 6px;font-size:10px;background:#3a1a1a}
+textarea{width:100%;height:80px;background:#1a1a1a;border:1px solid #444;border-radius:3px;color:#999;font-family:monospace;font-size:10px;padding:6px;resize:vertical}
+details summary{cursor:pointer;color:#777;font-size:11px;padding:4px 0}
+@media(max-width:640px){.cols{flex-direction:column}.col-narrow{flex:1}}
+#toast{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);background:#3a1a1a;color:#f55;border:1px solid #a22;padding:10px 16px;border-radius:4px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;font-size:13px}
+button.pressed{background:#284!important;border-color:#3a5!important;color:#7d9!important;box-shadow:0 0 6px #2a5}
+
+button:disabled{opacity:.35;cursor:default}
+.macro-item .macro-actions{display:flex;gap:3px;flex:0 0 auto}
+.macro-item .macro-actions button{background:#333}
+/* ===== 宏编辑器 ===== */
+.view-pane{display:none}
+.view-pane.active{display:block}
+.view-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;background:#242424;border:1px solid #333;border-radius:8px}
+.view-tab{padding:5px 14px;border:1px solid transparent;border-radius:5px;background:transparent;color:#9a9a9a;font-size:12px;font-weight:600}
+.view-tab:hover{background:#2f2f2f;color:#ddd}
+.view-tab.active{background:#284;border-color:#3a5;color:#fff}
+.view-tab.active:hover{background:#2c8f48}
+.ed-overlay{display:none;width:100%}
+.ed-overlay.open{display:block}
+.ed-box{width:100%;height:calc(100vh - 72px);min-height:560px;background:#1e1e1e;border:1px solid #444;border-radius:6px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.ed-head,.ed-bar,.ed-toolbar,.ed-bulk{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px;border-bottom:1px solid #2d2d2d}
+.ed-head{background:#262626}
+.ed-bar,.ed-toolbar,.ed-bulk{font-size:11px;color:#999}
+.ed-title{font-size:14px;font-weight:600;color:#eee}
+.ed-stats{font-size:11px;color:#888}
+.ed-msg{font-size:11px;color:#5c5;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-msg.err{color:#f77}
+.ed-sep{flex:0 0 1px;height:16px;background:#333;margin:0 4px}
+.ed-box input[type=text],.ed-box select{background:#1a1a1a;border:1px solid #444;border-radius:3px;color:#ddd;font-size:11px;padding:3px 4px}
+.ed-box input[type=number]{width:72px;padding:3px 4px;background:#1a1a1a;border:1px solid #444;border-radius:3px;color:#ddd;font-size:11px;text-align:left}
+.ed-box label{font-size:11px;color:#888}
+.ed-box button{padding:3px 8px;font-size:11px}
+.ed-primary{background:#1f5a34;border-color:#2e7a49;color:#cfe}
+.ed-tl-wrap{overflow-x:auto;padding:6px 10px;border-bottom:1px solid #2d2d2d;background:#191919;flex:0 0 auto}
+.ed-tl{position:relative;height:56px}
+.ed-tl-tick{position:absolute;top:0;bottom:0;border-left:1px solid #333;font-size:9px;color:#666;padding-left:2px;white-space:nowrap;pointer-events:none}
+.ed-tl-track{position:absolute;left:0;right:0;top:24px;height:26px;background:#141414;border:1px solid #2a2a2a;border-radius:3px}
+.ed-tl-ev{position:absolute;top:8px;width:8px;height:8px;border-radius:50%;background:#2f8f56;border:1px solid #6c6;cursor:pointer;z-index:2}
+.ed-tl-ev.release{background:transparent;border-color:#c66}
+.ed-tl-ev.stick{background:#2a6fd0;border-color:#7af;border-radius:1px;transform:rotate(45deg);width:7px;height:7px}
+.ed-tl-ev.sel{box-shadow:0 0 0 2px #fa0}
+.ed-tablewrap{flex:1;overflow:auto;padding:0 10px}
+.ed-table{width:100%;border-collapse:collapse;font-size:11px;min-width:860px}
+.ed-table th{position:sticky;top:0;background:#242424;color:#888;text-align:left;padding:5px 4px;border-bottom:1px solid #333;z-index:2;font-weight:normal}
+.ed-table td{padding:2px 4px;border-bottom:1px solid #262626;white-space:nowrap}
+.ed-table tr:hover td{background:#222}
+.ed-table tr.sel td{background:#1d2c3d}
+.ed-table button{padding:1px 6px;font-size:10px;background:#333}
+.ed-table td.del button{background:#3a1a1a}
+.ed-actions{display:flex;gap:3px}
+.ed-foot{padding:5px 10px;border-top:1px solid #2d2d2d;font-size:10px;color:#777;flex:0 0 auto;line-height:1.6}
+.ed-empty{color:#555;text-align:center;padding:22px 0}
+/* ===== 搭积木宏编辑器 ===== */
+.ed-palette{display:flex;flex-direction:column;gap:5px;padding:6px 10px;border-bottom:1px solid #2d2d2d;background:#1b1b1b;flex:0 0 auto}
+.ed-pal-title{font-size:11px;color:#aaa;font-weight:600}
+.ed-pal-hint{font-size:10px;color:#666;font-weight:normal;margin-left:6px}
+.ed-pal-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.ed-pal-card{display:flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #3a3a3a;border-radius:7px;font-size:11px;cursor:grab;user-select:none}
+.ed-pal-card:active{cursor:grabbing}
+.ed-pal-btn{border-color:#2e7a49;background:#173322}
+.ed-pal-stick{border-color:#2a5c9a;background:#16263a}
+.ed-pal-dir{border-color:#8a6d2f;background:#2b2415;cursor:default}
+.ed-pal-dir:active{cursor:default}
+.ed-dir-pad{display:grid;grid-template-columns:repeat(3,24px);grid-auto-rows:24px;gap:3px;flex:0 0 auto;place-content:center}
+.ed-box .ed-dir-pad button{display:flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:0;padding:0!important;font-size:15px;line-height:1;border-radius:6px;box-sizing:border-box}
+.ed-box .ed-dir-pad .ed-dir-center{font-size:19px;font-weight:700;line-height:1}
+.ed-pal-card b,.ed-pal-card button{white-space:nowrap}
+.ed-pal-grip{color:#888;cursor:grab;font-size:15px;line-height:1}
+.ed-pal-card b{color:#ddd;font-weight:600}
+.ed-pal-card label{color:#aaa}
+.ed-pal-card input[type=number]{width:52px;padding:2px 3px}
+.ed-pal-gap{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:11px;color:#999}
+.ed-pal-gap input[type=number]{width:82px;padding:3px 4px;background:#1a1a1a;border:1px solid #444;border-radius:3px;color:#ddd;font-size:11px}
+.ed-selall{display:flex;align-items:center;gap:3px;color:#aaa;font-size:11px;cursor:pointer}
+.ed-scope{color:#9ab;font-size:11px}
+.ed-timing{padding:5px 10px;border-bottom:1px solid #2d2d2d;background:#1a1d1a;flex:0 0 auto;max-height:112px;overflow:auto;font-size:11px}
+.ed-timing-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.7}
+.ed-timing-ok{color:#7c7;font-weight:600}
+.ed-timing-warn{color:#fc5;font-weight:600}
+.ed-timing-tip{color:#89a}
+.ed-check-list{margin-top:2px}
+.ed-check-item{display:flex;align-items:center;gap:5px;padding:1px 0;color:#c9a;line-height:1.6}
+.ed-check-item button{padding:1px 6px;font-size:10px;background:#333}
+.ed-blocks-wrap{flex:1;overflow:auto;padding:8px 10px;min-height:120px;display:flex;flex-direction:column}
+.ed-blocks{display:flex;flex-direction:column;gap:6px;flex:1 1 auto}
+.ed-block{position:relative;display:flex;align-items:center;gap:7px;background:#222;border:1px solid #333;border-left:4px solid #2f8f56;border-radius:8px;padding:6px 8px;transition:background .1s,border-color .1s}
+.ed-block:hover{background:#272727}
+.ed-block.press{border-left-color:#2f8f56}
+.ed-block.release{border-left-color:#b5644e;background:#241f1e}
+.ed-block.stick{width:auto;height:auto;min-width:0;touch-action:auto;border-left-color:#2a6fd0;background:#1d222a}
+.ed-block.sel{background:#1d2c3d;border-color:#3b6ea5;box-shadow:0 0 0 1px #2d598a inset}
+.ed-block.warn{border-color:#a5623a}
+.ed-block.drop-before::before{content:'';position:absolute;left:0;right:0;top:-5px;height:4px;background:#5c9;border-radius:2px;box-shadow:0 0 6px #3a8}
+.ed-grip{color:#777;font-size:18px;line-height:1;cursor:grab;padding:0 2px;user-select:none;flex:0 0 auto}
+.ed-grip:active{cursor:grabbing}
+.ed-check{flex:0 0 auto}
+.ed-idx{font-family:Consolas,monospace;color:#777;font-size:11px;min-width:34px;flex:0 0 auto}
+.ed-warn-mark{color:#fc5;font-size:11px}
+.ed-brick{flex:1 1 auto;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ed-brick-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.ed-brick-row label{color:#888;font-size:10px}
+.ed-brick-sel{background:#1a1a1a;border:1px solid #444;border-radius:3px;color:#ddd;font-size:11px;padding:3px 4px}
+.ed-brick input[type=number]{width:74px;padding:2px 4px;background:#1a1a1a;border:1px solid #444;border-radius:3px;color:#ddd;font-size:11px;text-align:left}
+.ed-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;border:1px solid}
+.ed-chip-button{background:#173322;border-color:#2e7a49;color:#8d8}
+.ed-chip-stick{background:#16263a;border-color:#2a5c9a;color:#8bd}
+.ed-time-row{font-size:10px;color:#888}
+.ed-time-row .ed-gap{color:#9ab;display:flex;align-items:center;gap:3px;margin-left:6px}
+.ed-block-actions{display:flex;gap:3px;flex:0 0 auto}
+.ed-block-actions button{padding:2px 6px;font-size:10px;background:#333}
+.ed-block-actions button[onclick*=edDel]{background:#3a1a1a}
+.ed-drop-end{border:1px dashed #3a4a3a;border-radius:8px;padding:9px;text-align:center;color:#587;font-size:11px;margin-top:6px;flex:0 0 auto;transition:.1s}
+.ed-drop-end.over{background:#1d3a2a;border-color:#5c9;color:#9eb}
+.ed-blocks .ed-empty{color:#666;text-align:center;padding:28px 0;font-size:12px}
+/* ===== 编辑器内录制 ===== */
+.ed-recbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid #3a2a2a;background:#221c1c;font-size:11px;color:#bbb;flex:0 0 auto}
+.ed-rec-title{font-weight:600;color:#f0c36b}
+.ed-rec-btn{background:#5a2222;border-color:#8a3a3a;color:#ffd9d9;font-weight:600;padding:4px 12px}
+.ed-rec-btn:hover{background:#6a2a2a}
+.ed-rec-btn.recording{background:#b3261e;border-color:#e04a3f;color:#fff;box-shadow:0 0 8px rgba(179,38,30,.55)}
+.ed-rec-status{font-family:Consolas,monospace;color:#9a9a9a}
+.ed-rec-status.on{color:#ff8f80;font-weight:600}
+.ed-rec-hint{color:#8a8a8a;margin-left:auto;font-size:11px}
+.ed-rec-pad{display:none;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 10px;border-bottom:1px solid #2d2d2d;background:#181c20;flex:0 0 auto}
+.ed-pad-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ed-pad-label{font-size:10px;color:#777;margin-right:2px}
+.ed-pad-btns{display:flex;flex-wrap:wrap;gap:4px}
+.ed-pad-btn{min-width:30px;padding:4px 8px;font-size:11px;background:#2a2a2a;border:1px solid #444;border-radius:5px;color:#ccc;touch-action:none;user-select:none}
+.ed-pad-btn:hover{background:#343434}
+.ed-pad-sticks{display:flex;align-items:center;gap:12px}
+.ed-pad-stickbox{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#888}
+.ed-pad-stick{width:82px;height:82px;border-radius:50%;border:1px solid #3a4a5a;background:#14181d;position:relative;touch-action:none;cursor:grab}
+.ed-pad-knob{width:26px;height:26px;border-radius:50%;background:#3b78c9;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 6px rgba(59,120,201,.6)}
+.ed-pad-tip{font-size:10px;color:#777;margin-left:auto}
+.ed-box.recording .ed-bar,.ed-box.recording .ed-palette,.ed-box.recording .ed-toolbar,.ed-box.recording .ed-bulk{opacity:.5}
+.ed-rec-device{font-size:10px;color:#9a9a9a;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border:1px solid #333;border-radius:4px;background:#1b1b1b}
+.ed-rec-device.ok{color:#7fd6a5;border-color:#2a5a3f;background:#14241b}
+.ed-rec-device.warn{color:#f0c36b;border-color:#6b5526;background:#2a2114}
+/* ===== 主题配色（默认夜间黑底；html[data-theme="light"] 为日间白底） ===== */
+:root{color-scheme:dark;--accent-green-strong:#0a6;--accent-blue:#36a;--accent-blue-soft:#5af;--warn-orange:#a72;--text-faint:#666;--text-ghost:#555}
+html[data-theme="light"]{color-scheme:light;--accent-green-strong:#1f7a45;--accent-blue:#2f6fd0;--accent-blue-soft:#2360b0;--warn-orange:#9a6700;--text-faint:#7b8491;--text-ghost:#8f98a5}
+.theme-toggle{margin-left:auto}
+.muted{color:var(--text-faint)}
+.stick-bind{font-size:8px;color:var(--accent-green-strong);margin-top:2px}
+.bind-hint{margin-top:8px;padding:6px 10px;background:#1a1a1a;border:1px solid #333;border-radius:4px;font-size:11px;color:#888;line-height:1.6}
+.bind-hint b{color:#aaa}
+.hint-row{color:#777;font-size:10px}
+.extra-hint{font-size:10px;color:#a72;padding:0 2px 4px}
+.gp-detect{font-size:10px;color:var(--text-ghost);padding:0 0 4px}
+.btn-detect{background:#2a2a3a}
+.danger-btn{background:#3a1a1a}
+.danger-btn:hover{background:#4a2020}
+/* ----- 日间（白底） ----- */
+html[data-theme="light"] body{background:#f4f5f7;color:#2b2f36}
+html[data-theme="light"] .header h1{color:#111418}
+html[data-theme="light"] .panel{background:#fff;border-color:#d7dbe0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+html[data-theme="light"] .panel-title{color:#6b7280;border-bottom-color:#e3e6ea}
+html[data-theme="light"] .row label{color:#6b7280}
+html[data-theme="light"] button{background:#eef0f3;color:#2b2f36;border-color:#c8ced7}
+html[data-theme="light"] button:hover{background:#e2e6eb}
+html[data-theme="light"] button.active{background:#1f7a45;border-color:#1a6a3b;color:#fff}
+html[data-theme="light"] button.rec-active{background:#b3261e;border-color:#9c1f18;color:#fff}
+html[data-theme="light"] button.rec-active:hover{background:#a01f18}
+html[data-theme="light"] button.pressed{background:#1f7a45!important;border-color:#1a6a3b!important;color:#fff!important;box-shadow:0 0 6px rgba(31,122,69,.45)}
+html[data-theme="light"] button:disabled{opacity:.45}
+html[data-theme="light"] input[type=number]{background:#fff;border-color:#c3c9d2;color:#1f2430}
+html[data-theme="light"] .status.ok{background:#e6f4ea;color:#176c3a;border-color:#9fd1ad}
+html[data-theme="light"] .status.err{background:#fdecea;color:#b3261e;border-color:#ebb2ad}
+html[data-theme="light"] .status.wait{background:#fff4d6;color:#8a5a00;border-color:#e4c576}
+html[data-theme="light"] .switch-grid button.selected{background:#2f6fd0;color:#fff}
+html[data-theme="light"] .kb-key,html[data-theme="light"] .gp-btn{background:#f1f3f6;border-color:#c8ced7;color:#2b2f36}
+html[data-theme="light"] .kb-key .bl,html[data-theme="light"] .gp-btn .bl{color:#1f7a45}
+html[data-theme="light"] .stick{background:#fff;border-color:#c3c9d2}
+html[data-theme="light"] .knob{background:#2f6fd0}
+html[data-theme="light"] .dpad button,html[data-theme="light"] .abxy button{background:#eef0f3}
+html[data-theme="light"] .map-item{border-bottom-color:#e3e6ea}
+html[data-theme="light"] .map-item select{background:#fff;border-color:#c3c9d2;color:#1f2430}
+html[data-theme="light"] .map-item button,html[data-theme="light"] .macro-item button{background:#fdecea;border-color:#e6b8b3;color:#a12a22}
+html[data-theme="light"] .macro-item{background:#f1f3f6;color:#2b2f36}
+html[data-theme="light"] .macro-item .macro-actions button{background:#eef0f3;border-color:#c8ced7;color:#2b2f36}
+html[data-theme="light"] textarea{background:#fff;border-color:#c3c9d2;color:#1f2430}
+html[data-theme="light"] details summary{color:#6b7280}
+html[data-theme="light"] .bind-hint{background:#f8f9fb;border-color:#d7dbe0;color:#5f6873}
+html[data-theme="light"] .bind-hint b{color:#2b2f36}
+html[data-theme="light"] .hint-row{color:#6b7280}
+html[data-theme="light"] .extra-hint{color:#9a6700}
+html[data-theme="light"] .btn-detect{background:#e8eef8}
+html[data-theme="light"] .danger-btn{background:#fdecea;border-color:#e3b1ac;color:#a12a22}
+html[data-theme="light"] .danger-btn:hover{background:#fbdedb}
+html[data-theme="light"] #toast{background:#fdecea;color:#a12a22;border-color:#e3b1ac}
+/* ----- 日间：宏编辑器 ----- */
+html[data-theme="light"] .ed-overlay{background:transparent}
+html[data-theme="light"] .ed-box{background:#fff;border-color:#d7dbe0;box-shadow:0 10px 40px rgba(15,23,42,.25)}
+html[data-theme="light"] .ed-head{background:#f7f8fa}
+html[data-theme="light"] .ed-head,html[data-theme="light"] .ed-bar,html[data-theme="light"] .ed-toolbar,html[data-theme="light"] .ed-bulk{border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-bar,html[data-theme="light"] .ed-toolbar,html[data-theme="light"] .ed-bulk{color:#6b7280}
+html[data-theme="light"] .ed-title{color:#111418}
+html[data-theme="light"] .ed-stats{color:#6b7280}
+html[data-theme="light"] .ed-msg{color:#1f7a45}
+html[data-theme="light"] .ed-msg.err{color:#b3261e}
+html[data-theme="light"] .ed-sep{background:#d7dbe0}
+html[data-theme="light"] .ed-box input[type=text],html[data-theme="light"] .ed-box select,html[data-theme="light"] .ed-box input[type=number]{background:#fff;border-color:#c3c9d2;color:#1f2430}
+html[data-theme="light"] .ed-box label{color:#6b7280}
+html[data-theme="light"] .ed-primary{background:#1f7a45;border-color:#1a6a3b;color:#fff}
+html[data-theme="light"] .ed-primary:hover{background:#1a6a3b}
+html[data-theme="light"] .ed-tl-wrap{background:#f7f8fa;border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-tl-tick{border-left-color:#d7dbe0;color:#7b8491}
+html[data-theme="light"] .ed-tl-track{background:#eef0f3;border-color:#d7dbe0}
+html[data-theme="light"] .ed-tl-ev{background:#1f7a45;border-color:#4c9f6a}
+html[data-theme="light"] .ed-tl-ev.release{background:transparent;border-color:#b3584a}
+html[data-theme="light"] .ed-tl-ev.stick{background:#2f6fd0;border-color:#7eaee6}
+html[data-theme="light"] .ed-tl-ev.sel{box-shadow:0 0 0 2px #d98b00}
+html[data-theme="light"] .ed-table th{background:#f7f8fa;color:#6b7280;border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-table td{border-bottom-color:#e8ebef}
+html[data-theme="light"] .ed-table tr:hover td{background:#f6f8fa}
+html[data-theme="light"] .ed-table tr.sel td{background:#dbe9fb}
+html[data-theme="light"] .ed-table button{background:#eef0f3}
+html[data-theme="light"] .ed-table td.del button{background:#fdecea}
+html[data-theme="light"] .ed-palette{background:#f8f9fb;border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-pal-title{color:#374151}
+html[data-theme="light"] .ed-pal-hint{color:#7b8491}
+html[data-theme="light"] .ed-pal-card{border-color:#cbd2db;background:#fff}
+html[data-theme="light"] .ed-pal-btn{border-color:#8cc5a0;background:#eaf6ee}
+html[data-theme="light"] .ed-pal-stick{border-color:#9dbcdf;background:#edf4fc}
+html[data-theme="light"] .ed-pal-dir{border-color:#d9bf8a;background:#fbf4e6}
+html[data-theme="light"] .ed-pal-grip{color:#8f98a5}
+html[data-theme="light"] .ed-pal-card b{color:#1f2430}
+html[data-theme="light"] .ed-pal-card label{color:#4b5563}
+html[data-theme="light"] .ed-pal-gap{color:#6b7280}
+html[data-theme="light"] .ed-selall{color:#374151}
+html[data-theme="light"] .ed-scope{color:#4b6a82}
+html[data-theme="light"] .ed-timing{background:#f6f8f5;border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-timing-ok{color:#1f7a45}
+html[data-theme="light"] .ed-timing-warn{color:#9a6700}
+html[data-theme="light"] .ed-timing-tip{color:#5b7285}
+html[data-theme="light"] .ed-check-item{color:#7a4b00}
+html[data-theme="light"] .ed-check-item button{background:#eef0f3}
+html[data-theme="light"] .ed-block{background:#fff;border-color:#d7dbe0}
+html[data-theme="light"] .ed-block:hover{background:#f6f8fa}
+html[data-theme="light"] .ed-block.press{border-left-color:#2f8f56}
+html[data-theme="light"] .ed-block.release{border-left-color:#b5644e;background:#fff5f3}
+html[data-theme="light"] .ed-block.stick{border-left-color:#2f6fd0;background:#f2f7fd}
+html[data-theme="light"] .ed-block.sel{background:#dbe9fb;border-color:#7eaee6;box-shadow:0 0 0 1px #a9c8ee inset}
+html[data-theme="light"] .ed-block.warn{border-color:#d69a52}
+html[data-theme="light"] .ed-block.drop-before::before{background:#2f8f56;box-shadow:0 0 6px rgba(47,143,86,.5)}
+html[data-theme="light"] .ed-grip{color:#8f98a5}
+html[data-theme="light"] .ed-idx{color:#7b8491}
+html[data-theme="light"] .ed-warn-mark{color:#9a6700}
+html[data-theme="light"] .ed-brick-row label{color:#6b7280}
+html[data-theme="light"] .ed-chip-button{background:#eaf6ee;border-color:#8cc5a0;color:#176c3a}
+html[data-theme="light"] .ed-chip-stick{background:#edf4fc;border-color:#9dbcdf;color:#235f9e}
+html[data-theme="light"] .ed-time-row{color:#6b7280}
+html[data-theme="light"] .ed-time-row .ed-gap{color:#4b6a82}
+html[data-theme="light"] .ed-block-actions button{background:#eef0f3}
+html[data-theme="light"] .ed-block-actions button[onclick*=edDel]{background:#fdecea;border-color:#e6b8b3;color:#a12a22}
+html[data-theme="light"] .ed-drop-end{border-color:#b6c7b9;color:#4c7a5a}
+html[data-theme="light"] .ed-drop-end.over{background:#e6f4ea;border-color:#5c9a6e;color:#1f5f3a}
+html[data-theme="light"] .ed-blocks .ed-empty{color:#8f98a5}
+html[data-theme="light"] .ed-empty{color:#8f98a5}
+html[data-theme="light"] .ed-foot{border-top-color:#e3e6ea;color:#6b7280}
+/* ----- 日间：视图切换与编辑器录制 ----- */
+html[data-theme="light"] .view-switch{background:#eef0f3;border-color:#d7dbe0}
+html[data-theme="light"] .view-tab{color:#4b5563}
+html[data-theme="light"] .view-tab:hover{background:#e2e6eb;color:#111418}
+html[data-theme="light"] .view-tab.active{background:#1f7a45;border-color:#1a6a3b;color:#fff}
+html[data-theme="light"] .view-tab.active:hover{background:#1a6a3b}
+html[data-theme="light"] .ed-recbar{background:#fff8ee;border-bottom-color:#eadfca;color:#4b5563}
+html[data-theme="light"] .ed-rec-title{color:#8a5a00}
+html[data-theme="light"] .ed-rec-btn{background:#fdecea;border-color:#e6b8b3;color:#a12a22}
+html[data-theme="light"] .ed-rec-btn:hover{background:#fbdedb}
+html[data-theme="light"] .ed-rec-btn.recording{background:#b3261e;border-color:#9c1f18;color:#fff}
+html[data-theme="light"] .ed-rec-status{color:#6b7280}
+html[data-theme="light"] .ed-rec-status.on{color:#b3261e}
+html[data-theme="light"] .ed-rec-hint{color:#6b7280}
+html[data-theme="light"] .ed-rec-pad{background:#f8f9fb;border-bottom-color:#e3e6ea}
+html[data-theme="light"] .ed-pad-label{color:#6b7280}
+html[data-theme="light"] .ed-pad-btn{background:#fff;border-color:#c8ced7;color:#2b2f36}
+html[data-theme="light"] .ed-pad-btn:hover{background:#eef0f3}
+html[data-theme="light"] .ed-pad-stick{background:#fff;border-color:#c3c9d2}
+html[data-theme="light"] .ed-pad-knob{background:#2f6fd0}
+html[data-theme="light"] .ed-pad-stickbox{color:#6b7280}
+html[data-theme="light"] .ed-pad-tip{color:#6b7280}
+html[data-theme="light"] .ed-rec-device{color:#5b6472;border-color:#d7dbe0;background:#fff}
+html[data-theme="light"] .ed-rec-device.ok{color:#1f7a45;border-color:#a8d5bb;background:#effaf3}
+html[data-theme="light"] .ed-rec-device.warn{color:#9a6700;border-color:#ead9a8;background:#fff8e6}
+
+/* ===== 布局比例规整（2026-12-28） ===== */
+body{font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1720px;margin:0 auto;padding:18px 22px 30px}
+.header{gap:12px;margin-bottom:14px}
+.header h1{font-size:17px;line-height:1.3;letter-spacing:.2px}
+.status{padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.3}
+.view-switch{padding:3px;border-radius:9px;gap:2px}
+.view-tab{padding:6px 16px;border-radius:6px;font-size:12.5px;line-height:1.3}
+.theme-toggle{padding:6px 12px}
+button{border-radius:6px;font-size:12px;line-height:1.35;padding:6px 12px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.panel{padding:14px 16px;border-radius:10px;margin-bottom:14px}
+.panel-title{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.3;margin-bottom:10px;padding-bottom:6px}
+.panel-title>button{float:none!important;margin-left:auto;padding:3px 10px!important;font-size:11px!important}
+.row{gap:8px 10px;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.row label{font-size:12px;min-width:0}
+input[type=number]{width:62px;padding:5px 6px;border-radius:5px;font-size:12px;line-height:1.3}
+.panel .row>button{min-height:30px}
+#mouseSens{width:72px}
+.cols{display:flex;gap:16px;align-items:flex-start}
+.cols>.col{flex:1 1 0;min-width:0}
+.cols>.col.col-side{flex:0 0 clamp(340px,27vw,400px);min-width:0;display:flex;flex-direction:column;gap:14px}
+.col-side>.panel{margin-bottom:0}
+.maps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.maps-grid>.panel{margin-bottom:0;min-width:0}
+.json-panel{padding:14px 16px}
+.json-panel>summary{padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid #333;font-size:12px;color:#999}
+html[data-theme="light"] .json-panel>summary{border-bottom-color:#e3e6ea;color:#6b7280}
+.json-panel textarea{height:96px;font-size:11px;line-height:1.5;padding:8px}
+.json-panel>button{margin-top:6px}
+.map-table{max-height:210px;overscroll-behavior:contain}
+.col-side .map-table{max-height:188px}
+.map-item{gap:8px;padding:6px 2px}
+.map-item span{min-width:74px;font-size:12px;line-height:1.3}
+.map-item select{padding:5px 6px;font-size:12px;border-radius:5px;min-width:96px;line-height:1.3}
+.map-item button{padding:4px 9px;font-size:11px;border-radius:5px;line-height:1.3}
+.macro-item{padding:7px 10px;border-radius:7px;margin-bottom:6px;font-size:12px;gap:8px}
+.macro-item .macro-actions{gap:4px}
+.macro-item button{padding:4px 9px;font-size:11px;border-radius:5px;line-height:1.3}
+.macro-item .macro-actions button{padding:4px 9px;font-size:11px}
+.extra-hint{font-size:11px;line-height:1.5;padding:0 2px 6px}
+.hint-row{font-size:11px;line-height:1.55}
+.gp-detect{font-size:11px;line-height:1.5;padding-bottom:6px}
+details summary{font-size:12px}
+.controller{max-width:660px}
+.shoulders{margin-bottom:18px;padding:0 24px}
+.shoulders>div{gap:10px}
+.controller button{font-size:13px;padding:7px 14px;font-weight:600}
+.shoulders button{min-width:50px}
+.top-row{margin-bottom:18px;padding:0 12px}
+.middle-btns{gap:14px;padding:0 20px}
+.bottom-row{margin-top:18px;padding:0 12px}
+.stick{width:136px;height:136px}
+.knob{width:40px;height:40px;top:48px;left:48px}
+.stick-area button{margin-top:7px;padding:4px 12px;font-size:12px;font-weight:500}
+.stick-bind{font-size:9px;margin-top:3px}
+.bind-stick-btn{margin-top:3px;padding:3px 10px!important;font-size:11px!important;font-weight:500!important}
+.dpad{grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:5px}
+.abxy{grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:5px}
+.dpad button,.abxy button{font-size:19px!important;padding:0!important;line-height:1}
+.bind-hint{margin-top:12px;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.65}
+.bind-hint b{font-size:12px}
+/* 宏编辑器 */
+.ed-box{height:calc(100vh - 88px);min-height:560px;border-radius:10px}
+.ed-head,.ed-bar,.ed-toolbar,.ed-bulk{gap:6px 8px;padding:8px 14px}
+.ed-head{gap:8px}
+.ed-title{font-size:15px;line-height:1.3}
+.ed-stats,.ed-msg{font-size:12px;line-height:1.4}
+.ed-msg{max-width:420px}
+.ed-box label{font-size:12px;line-height:1.4}
+.ed-box button{padding:5px 10px;font-size:12px;line-height:1.35;border-radius:5px}
+.ed-box input[type=text],.ed-box select{font-size:12px;padding:5px 7px;border-radius:5px;line-height:1.3}
+.ed-box input[type=number]{font-size:12px;padding:5px 7px;border-radius:5px;line-height:1.3;width:78px}
+.ed-recbar{gap:6px 8px;padding:8px 14px;font-size:12px}
+.ed-rec-btn{padding:5px 14px!important;font-size:12px!important}
+.ed-recbar input[type=number]{width:82px}
+.ed-recbar select{max-width:200px}
+.ed-rec-status,.ed-rec-hint{font-size:11.5px;line-height:1.45}
+.ed-rec-device{font-size:11px;max-width:240px;line-height:1.4;padding:2px 7px}
+.ed-rec-pad{gap:10px 16px;padding:10px 14px}
+.ed-pad-label{font-size:11px}
+.ed-pad-btn{min-width:32px;padding:5px 10px!important;font-size:12px;border-radius:6px}
+.ed-pad-stick{width:84px;height:84px}
+.ed-pad-tip{font-size:11px;line-height:1.5}
+.ed-sep{height:18px;margin:0 3px}
+.ed-palette{gap:6px;padding:8px 14px}
+.ed-pal-title{font-size:12px}
+.ed-pal-hint{font-size:11px;line-height:1.45}
+.ed-pal-row{gap:8px}
+.ed-pal-card{gap:6px;padding:6px 10px;font-size:12px;border-radius:8px}
+.ed-pal-card input[type=number]{width:58px;padding:4px 5px}
+.ed-pal-gap{font-size:12px;gap:6px}
+.ed-pal-gap input[type=number]{width:86px}
+.ed-selall,.ed-scope{font-size:12px}
+.ed-toolbar,.ed-bulk{font-size:12px}
+.ed-timing{padding:7px 14px;max-height:126px;font-size:12px;line-height:1.6}
+.ed-check-item{gap:6px;line-height:1.75}
+.ed-check-item button{padding:2px 8px!important;font-size:11px!important}
+.ed-blocks-wrap{padding:10px 14px}
+.ed-blocks{gap:8px}
+.ed-block{gap:8px;padding:8px 10px;border-radius:10px}
+.ed-grip{font-size:20px;padding:0 3px}
+.ed-idx{font-size:12px;min-width:38px}
+.ed-brick{gap:5px}
+.ed-brick-row{gap:6px}
+.ed-brick-row label{font-size:11px}
+.ed-brick-sel{font-size:12px;padding:4px 6px;border-radius:5px;line-height:1.3}
+.ed-brick input[type=number]{width:82px;padding:4px 6px;font-size:12px;line-height:1.3}
+.ed-chip{font-size:11px;padding:2px 9px}
+.ed-time-row{font-size:11px;line-height:1.5}
+.ed-block-actions{gap:4px}
+.ed-block-actions button{padding:4px 8px!important;font-size:11px!important;border-radius:5px}
+.ed-drop-end{padding:10px;font-size:12px;margin-top:8px}
+.ed-foot{padding:7px 14px;font-size:11px;line-height:1.65}
+/* 映射设置独立视图 */
+.maps-page-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:2px 2px 12px}
+.maps-page-title{font-size:15px;font-weight:600;color:inherit}
+.maps-page-head .muted{font-size:11.5px}
+.maps-view .maps-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+.maps-view .map-table{max-height:min(52vh,520px)}
+.maps-view .json-panel{grid-column:1/-1}
+.maps-view .json-panel textarea{height:160px;font-size:12px;line-height:1.55}
+@media(max-width:980px){.maps-view .maps-grid{grid-template-columns:minmax(0,1fr)}.maps-view .json-panel{grid-column:auto}}
+/* 响应式 */
+@media(max-width:1180px){
+ .cols>.col.col-side{flex-basis:350px}
+ .maps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .maps-grid>.json-panel{grid-column:1/-1}
+ .ed-msg{max-width:240px}
+}
+@media(max-width:980px){
+ .cols{flex-direction:column}
+ .cols>.col.col-side{flex:0 0 auto;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .controller{max-width:700px}
+}
+@media(max-width:760px){
+ .wrap{padding:12px 12px 24px}
+ .header{gap:8px}
+ .header h1{font-size:16px}
+ .maps-grid,.col-side{grid-template-columns:minmax(0,1fr)}
+ .panel{padding:12px}
+ .controller{max-width:100%}
+ .top-row{flex-wrap:wrap;justify-content:center;gap:14px;padding:0}
+ .middle-btns{order:3;flex-basis:100%;justify-content:center;padding:0}
+ .bottom-row{flex-wrap:wrap;justify-content:center;gap:16px;padding:0}
+ .shoulders{padding:0 8px}
+ .ed-box{height:auto;min-height:0}
+ .ed-blocks-wrap{flex:0 0 auto;max-height:58vh;min-height:160px}
+ .ed-timing{max-height:110px}
+ .ed-recbar .ed-rec-hint{margin-left:0;flex-basis:100%}
+ .ed-pal-gap{margin-left:0}
+ .ed-pal-card.ed-pal-stick{flex-wrap:wrap}
+ .ed-msg{max-width:100%;flex-basis:100%;order:3}
+ .ed-box .ed-head>span[style*="flex:1"]{display:none}
+ .ed-block{flex-wrap:wrap}
+ .ed-block-actions{margin-left:auto}
+}
+@media(max-width:430px){
+ .row{gap:6px 8px}
+ .panel .row>span[style*="flex:1"]{display:none}
+ .controller button{font-size:12px;padding:6px 11px}
+ .dpad,.abxy{grid-template-columns:43px 43px 43px;grid-template-rows:43px 43px 43px}
+}
+
+/* ===== 主界面宏控制合并 ===== */
+.macro-panel .current-macro-row{gap:6px 8px;align-items:center}
+.current-macro-label{font-size:12px;font-weight:600;color:var(--text-faint);display:inline-block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.macro-item>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.current-macro-actions{display:inline-flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.current-macro-actions button{padding:4px 8px;font-size:12px}
+.macro-params{gap:6px 8px;align-items:center}
+.macro-param{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.macro-params label{min-width:0;color:var(--text-faint);font-size:12px}
+.macro-params input[type=number]{width:50px;-moz-appearance:textfield}
+.macro-params input[type=number]::-webkit-inner-spin-button,.macro-params input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.macro-actions-row{gap:6px;margin-top:8px}
+.macro-actions-row button{flex:1 1 auto;min-width:76px;font-weight:600}
+html[data-theme="light"] button.danger-btn{background:#fdecea;border-color:#e6b8b3;color:#a12a22}
+html[data-theme="light"] button.danger-btn:hover{background:#fbdcd8}
+@media(max-width:760px){.cols>.col.col-side{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="toast"></div>
+<div class="header">
+  <h1>Switch 手柄控制</h1>
+  <span class="status wait" id="status">连接中</span>
+  <div class="view-switch" role="tablist" aria-label="界面切换">
+    <button id="view-main-btn" class="view-tab active" role="tab" aria-selected="true" aria-controls="main-view" onclick="switchView('main')">主界面</button>
+    <button id="view-maps-btn" class="view-tab" role="tab" aria-selected="false" aria-controls="maps-view" onclick="switchView('maps')">映射设置</button>
+    <button id="view-editor-btn" class="view-tab" role="tab" aria-selected="false" aria-controls="editor-view" onclick="switchView('editor')">宏编辑器</button>
+  </div>
+  <button id="theme-btn" class="theme-toggle" data-theme-toggle onclick="toggleTheme()" title="切换到日间配色">☀ 日间</button>
+</div>
+
+<div id="main-view" class="view-pane active">
+<div class="panel">
+  <div class="row">
+    <label>模式</label>
+    <button id="m-virtual" class="active" onclick="setMode('virtual')">虚拟</button>
+    <button id="m-keyboard" onclick="setMode('keyboard')">键盘</button>
+    <button id="m-gamepad" onclick="setMode('gamepad')">手柄</button>
+    <button id="m-pro2" onclick="setMode('pro2')">Pro2</button>
+    <button id="gp-detect-btn" class="btn-detect" onclick="scanGamepads()" style="display:none">检测手柄</button>
+    <span style="flex:1"></span>
+    <button id="rec-btn" class="rec-active" onclick="toggleRec()">录制</button>
+    <button onclick="stopAll()">停止</button>
+    <button onclick="connectSwitch()">连接Switch</button>
+    <button onclick="disconnectSwitch()">断开</button>
+    <button onclick="reconnect()">重连</button>
+    <button id="mouse-lock-btn" onclick="toggleMouseLock()">鼠标锁定</button>
+  </div>
+  <div class="row">
+    <label>鼠标灵敏度</label><input id="mouseSens" type="number" value="0.005" step="0.001" min="0">
+  </div>
+</div>
+
+<div class="cols">
+  <div class="col">
+    <div class="panel">
+      <div class="panel-title">手柄</div>
+      <div class="controller">
+        <div class="shoulders">
+          <div><button data-sw="l" onmousedown="handleBtn('l',1)" onmouseup="handleBtn('l',0)">L</button><button data-sw="zl" onmousedown="handleBtn('zl',1)" onmouseup="handleBtn('zl',0)">ZL</button></div>
+          <div><button data-sw="r" onmousedown="handleBtn('r',1)" onmouseup="handleBtn('r',0)">R</button><button data-sw="zr" onmousedown="handleBtn('zr',1)" onmouseup="handleBtn('zr',0)">ZR</button></div>
+        </div>
+        <div class="top-row">
+          <div class="stick-area">
+            <div class="stick" id="lstick"><div class="knob" id="lknob"></div></div>
+            <button data-sw="l_stick" onmousedown="handleBtn('l_stick',1)" onmouseup="handleBtn('l_stick',0)">L3</button>
+            <div id="lstick-bind" class="stick-bind"></div>
+            <button onclick="bindStick('left')" class="bind-stick-btn">换绑</button>
+          </div>
+          <div class="middle-btns">
+            <button data-sw="minus" onmousedown="handleBtn('minus',1)" onmouseup="handleBtn('minus',0)">−</button>
+            <button data-sw="capture" onmousedown="handleBtn('capture',1)" onmouseup="handleBtn('capture',0)">截图</button>
+            <button data-sw="plus" onmousedown="handleBtn('plus',1)" onmouseup="handleBtn('plus',0)">+</button>
+            <button data-sw="home" onmousedown="handleBtn('home',1)" onmouseup="handleBtn('home',0)">Home</button>
+          </div>
+          <div class="abxy">
+            <div></div><button data-sw="x" onmousedown="handleBtn('x',1)" onmouseup="handleBtn('x',0)">X</button><div></div>
+            <button data-sw="y" onmousedown="handleBtn('y',1)" onmouseup="handleBtn('y',0)">Y</button><div></div><button data-sw="a" onmousedown="handleBtn('a',1)" onmouseup="handleBtn('a',0)">A</button>
+            <div></div><button data-sw="b" onmousedown="handleBtn('b',1)" onmouseup="handleBtn('b',0)">B</button><div></div>
+          </div>
+        </div>
+        <div class="bottom-row">
+          <div class="dpad">
+            <div></div><button data-sw="up" onmousedown="handleBtn('up',1)" onmouseup="handleBtn('up',0)" ontouchstart="handleBtn('up',1)" ontouchend="handleBtn('up',0)">↑</button><div></div>
+            <button data-sw="left" onmousedown="handleBtn('left',1)" onmouseup="handleBtn('left',0)" ontouchstart="handleBtn('left',1)" ontouchend="handleBtn('left',0)">←</button><div></div><button data-sw="right" onmousedown="handleBtn('right',1)" onmouseup="handleBtn('right',0)" ontouchstart="handleBtn('right',1)" ontouchend="handleBtn('right',0)">→</button>
+            <div></div><button data-sw="down" onmousedown="handleBtn('down',1)" onmouseup="handleBtn('down',0)" ontouchstart="handleBtn('down',1)" ontouchend="handleBtn('down',0)">↓</button><div></div>
+          </div>
+          <div class="stick-area">
+            <div class="stick" id="rstick"><div class="knob" id="rknob"></div></div>
+            <button data-sw="r_stick" onmousedown="handleBtn('r_stick',1)" onmouseup="handleBtn('r_stick',0)">R3</button>
+            <div id="rstick-bind" class="stick-bind"></div>
+            <button onclick="bindStick('right')" class="bind-stick-btn">换绑</button>
+          </div>
+        </div>
+      </div>
+      <div id="bind-hint" class="bind-hint">
+        <b>绑定说明</b><br>
+        <span id="hint-virtual">虚拟模式:点击按键直接发送到 Switch</span>
+        <span id="hint-keyboard" style="display:none">键盘模式:点 Switch 按键高亮 -> 按键盘键绑定。WASD=左摇杆 IJKL=右摇杆(或换绑)。鼠标锁定后移动=右摇杆</span>
+        <span id="hint-gamepad" style="display:none">手柄模式:点 Switch 按键高亮 -> 按手柄按钮绑定。摇杆点"换绑"后转一圈自动检测</span>
+        <span id="hint-pro2" style="display:none">Pro2 模式:Switch 2 Pro 手柄(USB 连 PC)输入直接转发到 Switch,无需映射绑定</span>
+      </div>
+    </div>
+  </div>
+  <div class="col col-side">
+    <div class="panel macro-panel">
+        <div class="panel-title">宏列表 <span id="list-count" class="muted">列表0</span></div>
+        <div class="row current-macro-row">
+          <span class="current-macro-label" id="macro-file-name" title="当前宏文件名">未命名</span>
+          <span id="rec-count" class="muted">0 事件</span>
+          <span class="current-macro-actions">
+            <button onclick="saveMacro()" title="将当前宏保存为 JSON 文件">存为文件</button>
+            <button onclick="loadMacro()" title="从 JSON 文件读入当前宏">读入文件</button>
+            <button onclick="clearMacro()" title="清空当前宏（不影响列表）">清空当前</button>
+          </span>
+        </div>
+        <div class="row macro-params">
+          <span class="macro-param"><label>循环</label><input id="loops" type="number" value="1" min="0"></span>
+          <span class="macro-param"><label>宏间隔</label><input id="macroInterval" type="number" value="0" min="0">s</span>
+          <span class="macro-param"><label>循环间隔</label><input id="loopInterval" type="number" value="0" min="0" title="单宏回放为每轮间隔；列表回放为每轮之间的间隔">s</span>
+        </div>
+        <div class="map-table" id="macro-list"></div>
+        <div class="row macro-actions-row">
+          <button onclick="playMacro()" title="回放当前宏（使用上方循环/循环间隔）">▶ 回放当前</button>
+          <button onclick="addToList()" title="把当前宏加入宏列表">加入列表</button>
+          <button onclick="playList()" title="按顺序回放宏列表">▶ 回放列表</button>
+          <button onclick="clearList()" class="danger-btn" title="清空宏列表（不影响当前宏）">清空列表</button>
+        </div>
+      </div>
+
+    <div class="panel">
+        <div class="panel-title">额外宏列表 <span id="extra-count" class="muted">列表0</span></div>
+        <div class="row hint-row">主列表循环 N 次或 T 时间后,在该轮结束时插入运行一次(周期重复)</div>
+        <div class="row">
+          <label>触发次数</label><input id="extraEveryLoops" type="number" value="0" min="0" oninput="updateExtraHint()">
+          <label>触发时间</label><input id="extraAfterMin" type="number" value="0" min="0" step="0.5" oninput="updateExtraHint()">分
+          <label>宏间隔</label><input id="extraMacroInterval" type="number" value="0" min="0">s
+        </div>
+        <div id="extra-hint" class="extra-hint"></div>
+        <div class="map-table" id="extra-list"></div>
+        <div class="row" style="margin-top:6px">
+          <button onclick="addToExtra()">加入列表</button>
+          <button onclick="clearExtra()">清空列表</button>
+        </div>
+      </div>
+
+  </div>
+</div>
+
+</div>
+
+<!-- ===== 映射设置 ===== -->
+<div id="maps-view" class="view-pane maps-view" aria-hidden="true">
+<div class="maps-page-head"><span class="maps-page-title">映射设置</span><span class="muted">在此配置键盘映射与手柄映射；修改即时生效，JSON 高级可批量编辑</span></div>
+<div class="maps-grid">
+  <div class="panel">
+      <div class="panel-title">键盘映射 <button onclick="addKeyMap()" style="float:right;padding:2px 6px;font-size:10px">添加</button></div>
+      <div class="map-table" id="keymap-table"></div>
+    </div>
+
+  <div class="panel">
+      <div class="panel-title">手柄映射 <button onclick="addGpMap()" style="float:right;padding:2px 6px;font-size:10px">添加</button></div>
+      <div id="gp-detect" class="gp-detect">未检测到手柄（请连接手柄、点击页面后按任意键唤醒）</div>
+      <div class="map-table" id="gpmap-table"></div>
+    </div>
+
+  <details class="panel json-panel"><summary>JSON 高级</summary>
+      <textarea id="mapcfg">{
+    "keyboard": {"KeyA":"a","KeyS":"b","KeyZ":"y","KeyX":"x","KeyJ":"left","KeyL":"right","KeyI":"up","KeyK":"down","KeyU":"l","KeyO":"r","KeyQ":"zl","KeyE":"zr","Enter":"plus","Backspace":"minus","Space":"home","KeyC":"capture"},
+    "gamepad": {"0":"b","1":"a","2":"y","3":"x","4":"l","5":"r","6":"zl","7":"zr","8":"minus","9":"plus","10":"l_stick","11":"r_stick","12":"up","13":"down","14":"left","15":"right","16":"home","17":"capture"}
+  }</textarea>
+      <button onclick="syncMaps()" style="margin-top:4px">从JSON同步</button>
+    </details>
+</div>
+</div>
+
+<!-- ===== 宏编辑器 ===== -->
+<div class="view-pane ed-view" id="editor-view" aria-hidden="true">
+<div class="ed-overlay" id="ed-overlay">
+  <div class="ed-box">
+    <div class="ed-head">
+      <span class="ed-title" id="ed-title">宏编辑器</span>
+      <span class="ed-stats" id="ed-stats"></span>
+      <span class="ed-msg" id="ed-msg"></span>
+      <span style="flex:1"></span>
+      <button data-theme-toggle onclick="toggleTheme()" title="切换到日间配色">☀ 日间</button>
+      <button id="ed-undo" onclick="edUndo()" title="Ctrl+Z">撤销</button>
+      <button id="ed-redo" onclick="edRedo()" title="Ctrl+Y">重做</button>
+      <button onclick="edPreview(false)" title="从第一个事件开始预览">从头预览</button>
+      <button onclick="edPreview(true)" title="从选中事件开始预览">预览选中</button>
+      <button onclick="edStopPreview(false)">停止预览</button>
+      <button id="ed-apply" class="ed-primary" onclick="edApply()" title="Ctrl+S">应用</button>
+      <button onclick="edClose()">关闭</button>
+    </div>
+    <div class="ed-recbar" id="ed-recbar">
+      <button type="button" id="ed-rec-btn" class="ed-rec-btn" onclick="edToggleRec()" title="在宏编辑器中直接录制输入（Esc 停止）">● 开始录制</button>
+      <label for="ed-rec-source">输入源</label>
+      <select id="ed-rec-source" onchange="edSetRecInput(this.value)" title="选择录制输入源：虚拟面板/键盘/XInput(Xbox)/原装 NS Pro/Switch 2 Pro(Pro2)/任意手柄自动">
+        <option value="virtual">虚拟手柄面板</option>
+        <option value="keyboard">键盘</option>
+        <option value="xinput">XInput 手柄（Xbox）</option>
+        <option value="nspro">原装 NS Pro 手柄</option>
+        <option value="nspro2">Switch 2 Pro（Pro2）</option>
+        <option value="gamepad">任意手柄（自动）</option>
+      </select>
+      <label>录制方式</label>
+      <select id="ed-rec-mode" title="覆盖：清空现有积木后从 0ms 开始录制；追加：接在最后一块之后">
+        <option value="overwrite">覆盖当前积木</option>
+        <option value="append">追加到末尾</option>
+      </select>
+      <label>追加间隔(ms)</label><input type="number" id="ed-rec-gap" value="300" min="0" step="10">
+      <span id="ed-rec-status" class="ed-rec-status">未录制</span>
+      <span id="ed-rec-device" class="ed-rec-device" title="当前输入源的设备检测状态">内置虚拟面板</span>
+      <span class="ed-rec-hint" id="ed-rec-hint">输入模式：<b id="ed-rec-mode-label">虚拟</b> · <span id="ed-rec-input-tip">录制开始后用下方虚拟面板操作</span></span>
+    </div>    <div class="ed-rec-pad" id="ed-rec-pad" aria-label="虚拟录制输入">
+      <div class="ed-pad-group">
+        <span class="ed-pad-label">摇杆键</span>
+        <div class="ed-pad-btns">
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="l" onpointerdown="edPadDown(event,'l')" onpointerup="edPadUp(event,'l')" onpointercancel="edPadUp(event,'l')">L</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="zl" onpointerdown="edPadDown(event,'zl')" onpointerup="edPadUp(event,'zl')" onpointercancel="edPadUp(event,'zl')">ZL</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="r" onpointerdown="edPadDown(event,'r')" onpointerup="edPadUp(event,'r')" onpointercancel="edPadUp(event,'r')">R</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="zr" onpointerdown="edPadDown(event,'zr')" onpointerup="edPadUp(event,'zr')" onpointercancel="edPadUp(event,'zr')">ZR</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="l_stick" onpointerdown="edPadDown(event,'l_stick')" onpointerup="edPadUp(event,'l_stick')" onpointercancel="edPadUp(event,'l_stick')">L3</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="r_stick" onpointerdown="edPadDown(event,'r_stick')" onpointerup="edPadUp(event,'r_stick')" onpointercancel="edPadUp(event,'r_stick')">R3</button>
+        </div>
+      </div>
+      <div class="ed-pad-group">
+        <span class="ed-pad-label">功能键</span>
+        <div class="ed-pad-btns">
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="minus" onpointerdown="edPadDown(event,'minus')" onpointerup="edPadUp(event,'minus')" onpointercancel="edPadUp(event,'minus')">−</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="plus" onpointerdown="edPadDown(event,'plus')" onpointerup="edPadUp(event,'plus')" onpointercancel="edPadUp(event,'plus')">+</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="home" onpointerdown="edPadDown(event,'home')" onpointerup="edPadUp(event,'home')" onpointercancel="edPadUp(event,'home')">Home</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="capture" onpointerdown="edPadDown(event,'capture')" onpointerup="edPadUp(event,'capture')" onpointercancel="edPadUp(event,'capture')">截图</button>
+        </div>
+      </div>
+      <div class="ed-pad-group">
+        <span class="ed-pad-label">方向</span>
+        <div class="ed-pad-btns">
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="up" onpointerdown="edPadDown(event,'up')" onpointerup="edPadUp(event,'up')" onpointercancel="edPadUp(event,'up')">↑</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="down" onpointerdown="edPadDown(event,'down')" onpointerup="edPadUp(event,'down')" onpointercancel="edPadUp(event,'down')">↓</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="left" onpointerdown="edPadDown(event,'left')" onpointerup="edPadUp(event,'left')" onpointercancel="edPadUp(event,'left')">←</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="right" onpointerdown="edPadDown(event,'right')" onpointerup="edPadUp(event,'right')" onpointercancel="edPadUp(event,'right')">→</button>
+        </div>
+      </div>
+      <div class="ed-pad-group">
+        <span class="ed-pad-label">ABXY</span>
+        <div class="ed-pad-btns">
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="a" onpointerdown="edPadDown(event,'a')" onpointerup="edPadUp(event,'a')" onpointercancel="edPadUp(event,'a')">A</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="b" onpointerdown="edPadDown(event,'b')" onpointerup="edPadUp(event,'b')" onpointercancel="edPadUp(event,'b')">B</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="x" onpointerdown="edPadDown(event,'x')" onpointerup="edPadUp(event,'x')" onpointercancel="edPadUp(event,'x')">X</button>
+          <button type="button" tabindex="-1" class="ed-pad-btn" data-ed-sw="y" onpointerdown="edPadDown(event,'y')" onpointerup="edPadUp(event,'y')" onpointercancel="edPadUp(event,'y')">Y</button>
+        </div>
+      </div>
+      <div class="ed-pad-group ed-pad-sticks">
+        <div class="ed-pad-stickbox"><span>左摇杆</span><div class="ed-pad-stick" id="ed-pad-lstick"><div class="ed-pad-knob" id="ed-pad-lknob"></div></div></div>
+        <div class="ed-pad-stickbox"><span>右摇杆</span><div class="ed-pad-stick" id="ed-pad-rstick"><div class="ed-pad-knob" id="ed-pad-rknob"></div></div></div>
+      </div>
+      <span class="ed-pad-tip">按住按键或拖动摇杆录制，松手自动松开/回中</span>
+    </div>
+    <div class="ed-bar">
+      <label>宏库</label>
+      <select id="ed-lib-select" onchange="edLibPickName()" title="选择宏会同步名称，点「读取」才载入（不会自动读取）" style="min-width:170px;max-width:260px"><option value="">— 宏库 —</option></select>
+      <button onclick="edLoadLibrary()">刷新</button>
+      <button onclick="edLibLoad()">读取</button>
+      <button onclick="edLibSave()">保存到宏库</button>
+      <button class="danger-btn" onclick="edLibDelete()">删除库文件</button>
+      <span class="ed-sep"></span>
+      <label>名称</label>
+      <input type="text" id="ed-name" placeholder="宏名称（不含 .json）" style="width:160px" maxlength="100">
+      <button onclick="edNew()">新建</button>
+      <button onclick="edImportFile()">导入JSON</button>
+      <button onclick="edExportFile()">导出JSON</button>
+    </div>
+    <div class="ed-palette">
+      <div class="ed-pal-title">积木盒 <span class="ed-pal-hint">拖动积木到下方序列插入，或点“添加”追加到末尾；时间轴与间隔可精确校对</span></div>
+      <div class="ed-pal-row">
+        <div class="ed-pal-card ed-pal-btn" draggable="true" ondragstart="edPaletteDragStart(event,'button')" ondragend="edDragEnd(event)" title="拖动我到序列中插入；按键/状态由右侧选择">
+          <span class="ed-pal-grip">⠿</span><b>按键积木</b>
+          <select id="ed-pal-btn" title="按键"></select>
+          <select id="ed-pal-pressed" title="状态">
+            <option value="1">按下</option>
+            <option value="0">松开</option>
+          </select>
+          <button onclick="edPaletteAdd('button')">添加</button>
+        </div>
+        <div class="ed-pal-card ed-pal-dir" title="选择左右摇杆后点击方向，直接添加八向摇杆积木（正向 ±1，对角 ±0.7071，回中(·) 0,0）">
+          <b>八向摇杆</b>
+          <select id="ed-pal-dir-stick" title="左右摇杆">
+            <option value="left">左</option>
+            <option value="right">右</option>
+          </select>
+          <div class="ed-dir-pad" role="group" aria-label="八向摇杆方向">
+            <button type="button" class="ed-dir-btn" data-dir="ul" onclick="edPaletteDir('ul')" title="左上 (h=-0.7071, v=0.7071)">↖</button>
+            <button type="button" class="ed-dir-btn" data-dir="u" onclick="edPaletteDir('u')" title="上 (h=0, v=1)">↑</button>
+            <button type="button" class="ed-dir-btn" data-dir="ur" onclick="edPaletteDir('ur')" title="右上 (h=0.7071, v=0.7071)">↗</button>
+            <button type="button" class="ed-dir-btn" data-dir="l" onclick="edPaletteDir('l')" title="左 (h=-1, v=0)">←</button>
+            <button type="button" class="ed-dir-btn ed-dir-center" data-dir="c" onclick="edPaletteDir('c')" title="回中/回正 (h=0, v=0)" aria-label="回中/回正">·</button>
+            <button type="button" class="ed-dir-btn" data-dir="r" onclick="edPaletteDir('r')" title="右 (h=1, v=0)">→</button>
+            <button type="button" class="ed-dir-btn" data-dir="dl" onclick="edPaletteDir('dl')" title="左下 (h=-0.7071, v=-0.7071)">↙</button>
+            <button type="button" class="ed-dir-btn" data-dir="d" onclick="edPaletteDir('d')" title="下 (h=0, v=-1)">↓</button>
+            <button type="button" class="ed-dir-btn" data-dir="dr" onclick="edPaletteDir('dr')" title="右下 (h=0.7071, v=-0.7071)">↘</button>
+          </div>
+        </div>
+        <div class="ed-pal-card ed-pal-stick" draggable="true" ondragstart="edPaletteDragStart(event,'stick')" ondragend="edDragEnd(event)" title="拖动我到序列中插入；精细模拟 h/v 数值由右侧输入">
+          <span class="ed-pal-grip">⠿</span><b>精细摇杆</b>
+          <select id="ed-pal-stick" title="左右摇杆">
+            <option value="left">左</option>
+            <option value="right">右</option>
+          </select>
+          <label>h</label><input type="number" id="ed-pal-h" value="0" step="0.05" min="-1" max="1">
+          <label>v</label><input type="number" id="ed-pal-v" value="0" step="0.05" min="-1" max="1">
+          <button onclick="edPaletteAdd('stick')">添加</button>
+        </div>
+        <div class="ed-pal-gap">
+          <label>新积木间隔(ms)</label>
+          <input type="number" id="ed-gap-val" value="100" step="10" min="0">
+        </div>
+      </div>
+    </div>
+    <div class="ed-toolbar">
+      <label>筛选</label>
+      <select id="ed-filter" onchange="edSetFilter(this.value)">
+        <option value="all">全部</option>
+        <option value="button">按键事件</option>
+        <option value="stick">摇杆事件</option>
+        <option value="press">按下</option>
+        <option value="release">松开</option>
+      </select>
+      <label class="ed-selall"><input type="checkbox" id="ed-sel-all" onchange="edSelectAll(this.checked)"> 全选当前</label>
+      <span class="ed-sep"></span>
+      <span id="ed-scope" class="ed-scope">作用范围: 全部</span>
+      <span class="ed-sep"></span>
+      <button onclick="edCopy()">复制</button>
+      <button onclick="edPaste()">粘贴到末尾</button>
+      <button class="danger-btn" onclick="edDelSel()">删除所选/当前</button>
+    </div>
+    <div class="ed-bulk">
+      <label>平移(ms)</label>
+      <input type="number" id="ed-shift-val" value="100" step="10">
+      <button onclick="edShift()">平移时间</button>
+      <label>缩放(%)</label>
+      <input type="number" id="ed-scale-val" value="100" step="1" min="1">
+      <button onclick="edScale()">缩放时间</button>
+      <span class="ed-sep"></span>
+      <label>时间校对</label>
+      <button onclick="edRunCheck()">校对间隔</button>
+      <button onclick="edRoundTimes()" title="把所有时间戳四舍五入到 0.1ms">取整 0.1ms</button>
+      <button onclick="edFixStickGaps()" title="同一摇杆相邻事件 <10ms 会在回放时被跳过，自动顺延后续事件">修复摇杆 &lt;10ms</button>
+      <button onclick="edFixOpenButtons()" title="为末尾仍按下的按键补松开事件">补齐按键松开</button>
+    </div>
+    <div class="ed-timing" id="ed-timing"></div>
+    <div class="ed-blocks-wrap" id="ed-blocks-wrap">
+      <div class="ed-blocks" id="ed-blocks"></div>
+      <div class="ed-drop-end" id="ed-drop-end" ondragover="edDropEndOver(event)" ondragleave="edDropEndLeave(event)" ondrop="edDropEndDrop(event)">把积木拖到这里：追加到末尾</div>
+    </div>
+    <div class="ed-foot">搭积木：从上方积木盒拖动或点“添加”；拖动 ⠿ 可调整积木顺序（保留原时间轴）。每块可改绝对时间 @，也可改与上一块的间隔 Δ（修改间隔会整体平移本块及后续块）。时间校对会实时检查：相同时间戳、同侧摇杆间隔 &lt;10ms（回放时会被跳过）、按键未松开。快捷键：Ctrl+Z 撤销，Ctrl+Y 重做，Ctrl+S 应用，Esc 关闭，Delete 删除（输入框内不触发）。</div>
+
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+let ws=null,mode='virtual',recording=false,macro=[],macroRev=0,recT0=0,switchState='';
+let currentMacroName='未命名';
+let currentView='main';
+let keyMap={},gpMap={},gpPrev={};
+let macroList=[];
+let stickKeyMap={left:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'},right:{up:'KeyI',down:'KeyK',left:'KeyJ',right:'KeyL'}};
+let pressedKeys={};
+let mouseStick={h:0,v:0};
+let mouseLocked=false;
+function mouseLoop(){
+  if(mode==='keyboard'&&mouseLocked){
+    if(Math.abs(mouseStick.h)>0.01||Math.abs(mouseStick.v)>0.01){
+      mouseStick.h*=0.85;mouseStick.v*=0.85;
+      send({type:'stick',stick:stickMouse,h:mouseStick.h,v:mouseStick.v});
+    }else if(mouseStick.h!==0||mouseStick.v!==0){
+      mouseStick.h=0;mouseStick.v=0;
+      send({type:'stick',stick:stickMouse,h:0,v:0});
+    }
+  }
+  requestAnimationFrame(mouseLoop);
+}
+mouseLoop();
+document.addEventListener('mousemove',e=>{
+  if(mode!=='keyboard'||!mouseLocked)return;
+  var sens=parseFloat(document.getElementById('mouseSens').value)||0.005;
+  mouseStick.h=Math.max(-1,Math.min(1,mouseStick.h+e.movementX*sens));
+  mouseStick.v=Math.max(-1,Math.min(1,mouseStick.v-e.movementY*sens));
+  send({type:'stick',stick:stickMouse,h:mouseStick.h,v:mouseStick.v});
+});
+document.addEventListener('pointerlockchange',()=>{
+  mouseLocked=(document.pointerLockElement===document.body);
+  var btn=document.getElementById('mouse-lock-btn');
+  if(btn)btn.textContent=mouseLocked?'鼠标解锁':'鼠标锁定';
+});
+function updateStickFromKeys(){
+  for(var sk in stickKeyMap){if(stickMouse===sk)continue;
+    var h=0,v=0;
+    if(pressedKeys[stickKeyMap[sk].left])h-=1;
+    if(pressedKeys[stickKeyMap[sk].right])h+=1;
+    if(pressedKeys[stickKeyMap[sk].up])v+=1;
+    if(pressedKeys[stickKeyMap[sk].down])v-=1;
+    var mag=Math.sqrt(h*h+v*v);
+    if(mag>1){h/=mag;v/=mag;}
+    send({type:'stick',stick:sk,h:h,v:v});
+  }
+}
+const SWITCH_BTNS=['a','b','x','y','l','r','zl','zr','plus','minus','home','capture','up','down','left','right','l_stick','r_stick'];
+
+function connect(){const h=location.hostname||'127.0.0.1';ws=new WebSocket('ws://'+h+':8080/ws');ws.onopen=()=>{send({type:'pro2',enabled:mode==='pro2'});send({type:'get_status'});};ws.onmessage=(e)=>{var d;try{d=JSON.parse(e.data);}catch(err){return;}if(d.type==='status'){switchState=d.state;var s=document.getElementById('status');s.textContent=d.msg||d.state;s.className='status '+(d.state==='connected'?'ok':d.state==='disconnected'?'err':'wait');}else if(d.type==='record'){if(ED.recording){edRecEvent(d.ev);}else if(recording){macro.push({t:performance.now()-recT0,ev:d.ev});document.getElementById('rec-count').textContent=macro.length+' 事件';}}else if(d.type==='state'){updateVirtual(d);}};ws.onclose=()=>{switchState='';const s=document.getElementById('status');s.textContent='断开,重连';s.className='status err';setTimeout(connect,2000);};ws.onerror=()=>{};}
+function moveKnob(side,h,v){var knob=document.getElementById(side==='left'?'lknob':'rknob');if(knob){knob.style.left=(48+h*28)+'px';knob.style.top=(48-v*28)+'px';}}
+function updateVirtual(s){
+  // mirror actual controller state: highlight pressed buttons, move stick knobs
+  if(s.buttons){for(var n in s.buttons){var el=document.querySelector('[data-sw="'+n+'"]');if(el)el.classList.toggle('pressed',!!s.buttons[n]);}}
+  if(s.sticks){['left','right'].forEach(function(side){var st=s.sticks[side];if(st)moveKnob(side,st.h||0,st.v||0);});}
+}
+connect();
+let lastRecStickT={left:0,right:0};
+function recPush(ev){
+  if(ev.type==='stick'){
+    var now=performance.now();
+    // NS samples input at 60Hz (~16ms): throttle stick recording to the same
+    // cadence so the macro doesn't carry denser stick events than the Switch
+    // can actually receive (intermediate stick positions were being swallowed).
+    if(now-lastRecStickT[ev.stick]<16)return;
+    lastRecStickT[ev.stick]=now;
+  }
+  if(typeof ED!=='undefined'&&ED.recording){edRecEvent(ev);return;}
+  macro.push({t:performance.now()-recT0,ev:ev});
+  macroRev++;
+  document.getElementById('rec-count').textContent=macro.length+' 事件';
+}
+function send(ev){if(ws&&ws.readyState===1)ws.send(JSON.stringify(ev));if(recording||(typeof ED!=='undefined'&&ED.recording))recPush(ev);}
+function showToast(msg){var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.style.opacity='1';clearTimeout(showToast._t);showToast._t=setTimeout(function(){t.style.opacity='0';},2500);}
+function btn(n,p){send({type:'button',name:n,pressed:!!p});document.querySelectorAll('[data-sw="'+n+'"],[data-ed-sw="'+n+'"]').forEach(function(el){el.classList.toggle('pressed',!!p);});}
+let pendingBind=null;
+function selectSwitchBtn(b){pendingBind=b;renderBindings();}
+function handleBtn(name,pressed){if(mode==='virtual'){btn(name,pressed);}else if(pressed){selectSwitchBtn(name);}}
+function renderBindings(){document.querySelectorAll('[data-sw]').forEach(function(el){var name=el.dataset.sw;var bind='';if(mode==='keyboard'){for(var k in keyMap){if(keyMap[k]===name){bind=k;break;}}}else if(mode==='gamepad'){for(var k in gpMap){if(gpMap[k]===name){bind=k;break;}}}var labels={'up':'↑','down':'↓','left':'←','right':'→','minus':'−','plus':'+','l_stick':'L3','r_stick':'R3'};var lbl=labels[name]||name;el.innerHTML=lbl+(bind?' <span style="font-size:7px;color:var(--accent-green-strong)">'+bind+'</span>':'');if(pendingBind===name){el.style.borderColor='var(--accent-blue)';el.style.color='var(--accent-blue-soft)';}else{el.style.borderColor='';el.style.color='';}});}
+renderBindings();
+let stickMouse='right';
+let stickAxes={left:{x:0,y:1},right:{x:2,y:3}};
+let listeningStick=null;
+function bindStick(side){
+  if(mode==='gamepad'){listeningStick=side;var el=document.getElementById(side+'stick-bind');if(el)el.textContent='转圈绑定中...';return;}
+  var c=prompt(side+'摇杆:输入 keyboard 或 mouse',side==='right'?'mouse':'keyboard');
+  if(c==='mouse'){stickMouse=side;}
+  else if(c==='keyboard'){if(stickMouse===side)stickMouse=null;var dirs=['up','down','left','right'];var defs=['W','S','A','D'];for(var i=0;i<4;i++){var k=prompt(side+' '+dirs[i]+'键(如Key'+defs[i]+')','Key'+defs[i]);if(k)stickKeyMap[side][dirs[i]]=k;}}
+  renderStickBinds();
+}
+function renderStickBinds(){
+  ['left','right'].forEach(function(side){
+    var el=document.getElementById(side+'stick-bind');
+    if(!el)return;
+    if(stickMouse===side){el.textContent='鼠标';}else if(mode==='gamepad'){var a=stickAxes[side];el.textContent='axes'+a.x+'/'+a.y;}else{var m=stickKeyMap[side];el.textContent=m.up+'/'+m.left+'/'+m.down+'/'+m.right;}
+  });
+}
+renderStickBinds();
+function toggleMouseLock(){if(document.pointerLockElement===document.body){document.exitPointerLock();}else{document.body.requestPointerLock();}}
+function setMode(m){
+  mode=m;
+  if(m!=='keyboard'){if(mouseLocked)document.exitPointerLock();mouseStick.h=0;mouseStick.v=0;send({type:'stick',stick:stickMouse,h:0,v:0});}
+  send({type:'pro2',enabled:m==='pro2'});
+  document.querySelectorAll('[id^=m-]').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('m-'+m).classList.add('active');
+  renderBindings();
+  renderStickBinds();
+  ['virtual','keyboard','gamepad','pro2'].forEach(function(hm){
+    var el=document.getElementById('hint-'+hm);
+    if(el)el.style.display=hm===m?'block':'none';
+  });
+  // "检测手柄" button is only relevant in gamepad mode
+  var dbtn=document.getElementById('gp-detect-btn');
+  if(dbtn)dbtn.style.display=(m==='gamepad')?'':'none';
+  if(!window.__recSourceSwitching&&typeof edSyncInputToMode==='function')edSyncInputToMode(m);
+  if(typeof edUpdateRecUi==='function')edUpdateRecUi();
+}
+function macroFileName(name){var n=String(name==null?'':name).trim();return n||'未命名';}
+function setCurrentMacroName(name){currentMacroName=macroFileName(name);var el=document.getElementById('macro-file-name');if(el){el.textContent=currentMacroName;el.title='当前宏文件名：'+currentMacroName;}return currentMacroName;}
+function toggleRec(){if(typeof ED!=='undefined'&&ED.recording){showToast('编辑器中正在录制，请先停止');return;}recording=!recording;const b=document.getElementById('rec-btn');b.classList.toggle('rec-active',!recording);b.textContent=recording?'停止录':'录制';if(recording){macro=[];macroRev++;recT0=performance.now();setCurrentMacroName('未命名');}if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'rec',enabled:recording}));}
+function playMacro(){if(recording){showToast('录制中,请先停止录制再回放');return;}if(!macro.length){alert('宏为空');return;}let l=parseInt(document.getElementById('loops').value);if(isNaN(l))l=1;let i=parseFloat(document.getElementById('loopInterval').value)||0;if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'play',macro:macro,loops:l,interval:i}));}
+function playList(){if(recording){showToast('录制中,请先停止录制再回放');return;}if(!macroList.length){alert('列表空');return;}let l=parseInt(document.getElementById('loops').value);if(isNaN(l))l=1;let mi=parseFloat(document.getElementById('macroInterval').value)||0;let li=parseFloat(document.getElementById('loopInterval').value)||0;let eel=parseInt(document.getElementById('extraEveryLoops').value)||0;let eam=parseFloat(document.getElementById('extraAfterMin').value)||0;let emi=parseFloat(document.getElementById('extraMacroInterval').value)||0;let payload={type:'play_list',macros:macroList,loops:l,macroInterval:mi,loopInterval:li};if(extraList.length&&(eel>0||eam>0)){payload.extraMacros=extraList;payload.extraEveryLoops=eel;payload.extraAfterSec=eam*60;payload.extraMacroInterval=emi;}if(ws&&ws.readyState===1)ws.send(JSON.stringify(payload));}
+function stopAll(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'stop'}));if(recording)toggleRec();}
+function connectSwitch(){
+  send({type:'connect',mac:''});
+  const s=document.getElementById('status');s.textContent='连接/搜索中...';s.className='status wait';
+}
+function disconnectSwitch(){send({type:'disconnect'});const s=document.getElementById('status');s.textContent='断开中...';s.className='status wait';}
+function reconnect(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'reconnect'}));const s=document.getElementById('status');s.textContent='重连中';s.className='status wait';}
+function clearMacro(){macro=[];macroRev++;setCurrentMacroName('未命名');document.getElementById('rec-count').textContent='0 事件';}
+function saveMacro(){const def=(currentMacroName&&currentMacroName!=='未命名')?currentMacroName:'macro.json';const n=(prompt('文件名',def)||'').trim();if(!n)return;setCurrentMacroName(n);const b=new Blob([JSON.stringify(macro)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();}
+function loadMacro(){const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{macro=JSON.parse(r.result);macroRev++;setCurrentMacroName(file.name);document.getElementById('rec-count').textContent=macro.length+' 事件';};r.readAsText(file);};f.click();}
+function renderList(){document.getElementById('list-count').textContent='列表'+macroList.length;document.getElementById('macro-list').innerHTML=macroList.map((m,i)=>{var nm=macroFileName(m.name);return '<div class="macro-item"><span title="'+edAttr(nm)+'">宏'+(i+1)+': '+edAttr(nm)+' · '+m.length+'事件'+(m.length>1?' · '+macroDur(m)+'s':'')+'</span><span class="macro-actions"><button onclick="openMacroEditor(\'list\','+i+')">编辑</button><button onclick="removeFromList('+i+')">删</button></span></div>';}).join('')||'<div style="color:var(--text-ghost);padding:6px">空</div>';}
+function addToList(){if(macro.length){var c=macro.slice();c.name=currentMacroName;macroList.push(c);renderList();}}
+function clearList(){macroList=[];renderList();}
+function removeFromList(i){macroList.splice(i,1);renderList();}
+let extraList=[];
+function renderExtra(){document.getElementById('extra-count').textContent='列表'+extraList.length;document.getElementById('extra-list').innerHTML=extraList.map((m,i)=>{var nm=macroFileName(m.name);return '<div class="macro-item"><span title="'+edAttr(nm)+'">宏'+(i+1)+': '+edAttr(nm)+' · '+m.length+'事件'+(m.length>1?' · '+macroDur(m)+'s':'')+'</span><span class="macro-actions"><button onclick="openMacroEditor(\'extra\','+i+')">编辑</button><button onclick="removeFromExtra('+i+')">删</button></span></div>';}).join('')||'<div style="color:var(--text-ghost);padding:6px">空</div>';updateExtraHint();}
+function updateExtraHint(){var h=document.getElementById('extra-hint');if(!h)return;var eel=parseInt(document.getElementById('extraEveryLoops').value)||0;var eam=parseFloat(document.getElementById('extraAfterMin').value)||0;if(extraList.length&&!(eel>0||eam>0)){h.textContent='⚠ 未设触发次数/时间,额外列表不会运行';}else{h.textContent='';}}
+function addToExtra(){if(macro.length){var c=macro.slice();c.name=currentMacroName;extraList.push(c);renderExtra();}}
+function clearExtra(){extraList=[];renderExtra();}
+function removeFromExtra(i){extraList.splice(i,1);renderExtra();}
+function btnOpts(s){return SWITCH_BTNS.map(b=>'<option value="'+b+'" '+(b===s?'selected':'')+'>'+b+'</option>').join('');}
+function renderKeyMap(){document.getElementById('keymap-table').innerHTML=Object.entries(keyMap).map(([k,v])=>'<div class="map-item"><span>'+k+'</span><select onchange="keyMap[\''+k+'\']=this.value">'+btnOpts(v)+'</select><button onclick="delete keyMap[\''+k+'\'];renderKeyMap()">删</button></div>').join('')||'<div style="color:var(--text-ghost);padding:6px">空</div>';}
+function renderGpMap(){document.getElementById('gpmap-table').innerHTML=Object.entries(gpMap).map(([k,v])=>'<div class="map-item"><span style="min-width:30px">'+k+'</span><select onchange="gpMap[\''+k+'\']=this.value">'+btnOpts(v)+'</select><button onclick="delete gpMap[\''+k+'\'];renderGpMap()">删</button></div>').join('')||'<div style="color:var(--text-ghost);padding:6px">空</div>';}
+function addKeyMap(){const k=prompt('键盘code(如KeyA)');if(k){keyMap[k]='a';renderKeyMap();}}
+function addGpMap(){const k=prompt('手柄索引(0-15)');if(k!==null){gpMap[k]='a';renderGpMap();}}
+function syncMaps(){try{const c=JSON.parse(document.getElementById('mapcfg').value);keyMap=c.keyboard||{};gpMap=c.gamepad||{};renderKeyMap();renderGpMap();renderBindings();renderStickBinds();}catch(e){alert('JSON错误');}}
+try{const c=JSON.parse(document.getElementById('mapcfg').value);keyMap=c.keyboard||{};gpMap=c.gamepad||{};}catch(e){}
+renderList();renderKeyMap();renderGpMap();renderExtra();
+document.addEventListener('keydown',e=>{if(mode!=='keyboard')return;if(currentView==='maps')return;if(ED.open&&currentView==='editor'&&!ED.recording)return;var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;if(pendingBind){keyMap[e.code]=pendingBind;renderBindings();renderKeyMap();pendingBind=null;renderBindings();e.preventDefault();return;}pressedKeys[e.code]=true;var isStick=false;for(var sk in stickKeyMap){for(var d in stickKeyMap[sk]){if(stickKeyMap[sk][d]===e.code)isStick=true;}}if(isStick){updateStickFromKeys();e.preventDefault();return;}const n=keyMap[e.code];if(n){btn(n,1);e.preventDefault();}});
+document.addEventListener('keyup',e=>{if(mode!=='keyboard')return;if(currentView==='maps')return;if(ED.open&&currentView==='editor'&&!ED.recording)return;var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;delete pressedKeys[e.code];var isStick=false;for(var sk in stickKeyMap){for(var d in stickKeyMap[sk]){if(stickKeyMap[sk][d]===e.code)isStick=true;}}if(isStick){updateStickFromKeys();e.preventDefault();return;}const n=keyMap[e.code];if(n){btn(n,0);e.preventDefault();}});
+window.addEventListener('blur',()=>{var __held={};for(var __code in pressedKeys){for(var __sk in stickKeyMap){for(var __d in stickKeyMap[__sk]){if(stickKeyMap[__sk][__d]===__code)__held[__sk]=true;}}}pressedKeys={};for(var sk in stickKeyMap){if(stickMouse!==sk&&__held[sk])send({type:'stick',stick:sk,h:0,v:0});}});
+let lastL='',lastR='',gpActiveId='';
+function gpProfile(p){
+  if(!p)return '';
+  var id=String(p.id||'').toLowerCase();
+  if(/switch\s*2|pro\s*controller\s*2|procon2|057e[^)]*2069|057e[-_:]*2069/.test(id))return 'nspro2';
+  if(/switch\s*pro|pro\s*controller|nintendo|057e[^)]*2009|057e[-_:]*2009/.test(id))return 'nspro';
+  if(/xbox|xinput|microsoft|045e/.test(id))return 'xinput';
+  return 'other';
+}
+function gpProfileLabel(kind){
+  var names={xinput:'XInput',nspro:'原装 NS Pro',nspro2:'NS Pro2',other:'其他手柄'};
+  return names[kind]||'手柄';
+}
+function connectedGamepads(){
+  var pads=navigator.getGamepads?navigator.getGamepads():[];
+  var out=[];
+  for(var i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected)out.push(pads[i]);}
+  return out;
+}
+function findGamepad(kind){
+  var pads=connectedGamepads();
+  if(kind==='xinput'||kind==='nspro'||kind==='nspro2'){
+    for(var i=0;i<pads.length;i++){if(gpProfile(pads[i])===kind)return pads[i];}
+    return null;
+  }
+  // 自动：优先 XInput，其次原装 NS Pro、NS Pro2，最后任意手柄（兼容第三方/虚拟手柄）
+  var order=['xinput','nspro','nspro2'];
+  for(var k=0;k<order.length;k++){
+    for(var j=0;j<pads.length;j++){if(gpProfile(pads[j])===order[k])return pads[j];}
+  }
+  return pads.length?pads[0]:null;
+}
+function getXboxGamepad(){return findGamepad('');}
+function gpResetState(){gpPrev={};gpActiveId='';}
+function scanGamepads(){
+  var found=connectedGamepads();
+  var s=document.getElementById('status');
+  if(!found.length){
+    s.textContent='未检测到手柄：请确认已连到电脑，点击页面后按任意键唤醒再试';
+    s.className='status err';
+  }else{
+    var ids=found.map(function(p){var k=gpProfile(p);return (p.id||'gamepad')+'[idx'+p.index+' · '+gpProfileLabel(k)+']';}).join(' / ');
+    s.textContent='检测到 '+found.length+' 个:'+ids;
+    s.className='status ok';
+  }
+  pollGamepads();
+  return found;
+}
+function gpEditorPadKind(){
+  if(typeof ED==='undefined'||!ED)return '';
+  if(!ED.open||currentView!=='editor')return '';
+  if(ED.input==='xinput'||ED.input==='nspro'||ED.input==='nspro2')return ED.input;
+  return '';
+}
+function gpLoop(){
+  var kind=null;
+  if(mode==='gamepad'){kind=gpEditorPadKind();}
+  else if(mode==='pro2'&&gpEditorPadKind()==='nspro2'){kind='nspro2';}
+  if(kind===null)return;
+  if(currentView==='maps')return;
+  const gp=kind?findGamepad(kind):findGamepad('');
+  if(!gp)return;
+  var gid=String(gp.id||'')+'#'+gp.index;
+  if(gid!==gpActiveId){gpPrev={};gpActiveId=gid;}
+  gp.buttons.forEach((b,i)=>{
+    const p=b.pressed;
+    const prev=!!gpPrev[i];
+    if(pendingBind&&p&&!prev){gpMap[i]=pendingBind;renderGpMap();renderBindings();pendingBind=null;gpPrev[i]=true;}
+    else if(gpMap[i]&&p!==prev){btn(gpMap[i],p?1:0);gpPrev[i]=p;}
+  });
+  if(listeningStick){
+    var active=[];
+    for(var ai=0;ai<gp.axes.length;ai++){
+      if(Math.abs(gp.axes[ai])>0.5)active.push(ai);
+    }
+    if(active.length>=2){
+      stickAxes[listeningStick]={x:active[0],y:active[1]};
+      listeningStick=null;
+      renderStickBinds();
+    }
+  }
+  var lx=gp.axes[stickAxes.left.x]||0,ly=gp.axes[stickAxes.left.y]||0,rx=gp.axes[stickAxes.right.x]||0,ry=gp.axes[stickAxes.right.y]||0;
+  const lh=Math.abs(lx)>0.1?lx:0,lv=Math.abs(ly)>0.1?ly:0,rh=Math.abs(rx)>0.1?rx:0,rv=Math.abs(ry)>0.1?ry:0;
+  const ls=lh.toFixed(2)+','+lv.toFixed(2),rs=rh.toFixed(2)+','+rv.toFixed(2);
+  if(ls!==lastL){if(!(lastL===''&&ls==='0.00,0.00')){send({type:'stick',stick:'left',h:lh,v:-lv});moveKnob('left',lh,-lv);}lastL=ls;}
+  if(rs!==lastR){if(!(lastR===''&&rs==='0.00,0.00')){send({type:'stick',stick:'right',h:rh,v:-rv});moveKnob('right',rh,-rv);}lastR=rs;}
+}
+setInterval(gpLoop,15);
+function pollGamepads(){
+  var el=document.getElementById('gp-detect');
+  if(el){
+    var pads=connectedGamepads();
+    if(pads.length){
+      el.textContent='已识别手柄: '+pads.map(function(p){var k=gpProfile(p);return (p.id||'gamepad')+' [idx'+p.index+' · '+gpProfileLabel(k)+(p.mapping&&p.mapping!=='standard'?' · 非标准映射':'')+']';}).join(' / ');
+      el.style.color='var(--accent-green-strong)';
+    }else{
+      el.textContent='未检测到手柄（请连接手柄、点击页面后按任意键唤醒）';
+      el.style.color='var(--text-ghost)';
+    }
+  }
+  if(typeof edUpdateRecDevice==='function')edUpdateRecDevice();
+}
+setInterval(pollGamepads,1000);
+function setupStick(el,knob,stick){let drag=false;const h=(cx,cy)=>{const r=el.getBoundingClientRect();let x=(cx-r.left-r.width/2)/(r.width/2);let y=(cy-r.top-r.height/2)/(r.height/2);const m=Math.sqrt(x*x+y*y);if(m>1){x/=m;y/=m;}knob.style.left=(48+x*28)+'px';knob.style.top=(48+y*28)+'px';send({type:'stick',stick:stick,h:x,v:-y});};const reset=()=>{knob.style.left='48px';knob.style.top='48px';send({type:'stick',stick:stick,h:0,v:0});};el.addEventListener('mousedown',e=>{drag=true;h(e.clientX,e.clientY);});document.addEventListener('mousemove',e=>{if(drag)h(e.clientX,e.clientY);});document.addEventListener('mouseup',()=>{if(drag){drag=false;reset();}});el.addEventListener('touchstart',e=>{drag=true;h(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();});el.addEventListener('touchmove',e=>{if(drag)h(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();});el.addEventListener('touchend',()=>{drag=false;reset();});}
+setupStick(document.getElementById('lstick'),document.getElementById('lknob'),'left');
+setupStick(document.getElementById('rstick'),document.getElementById('rknob'),'right');
+window.addEventListener('gamepadconnected',(e)=>{var s=document.getElementById('status'),p=e.gamepad;if(s){s.textContent='手柄已连接: '+(p?p.id:'')+'（'+gpProfileLabel(gpProfile(p))+'）';s.className='status ok';}gpResetState();if(typeof edUpdateRecDevice==='function')edUpdateRecDevice();});
+window.addEventListener('gamepaddisconnected',()=>{var s=document.getElementById('status');if(s){s.textContent='已连接';s.className='status ok';}gpResetState();if(typeof edUpdateRecDevice==='function')edUpdateRecDevice();});
+function macroDur(m){return m&&m.length?(((m[m.length-1].t||0)-(m[0].t||0))/1000).toFixed(1):'0.0';}
+
+/* ===================== 宏编辑模式（搭积木版） ===================== */
+const ED={open:false,target:null,macroRev:-1,name:'',file:'',events:[],selected:new Set(),undo:[],redo:[],clipboard:[],nextId:1,filter:'all',dirty:false,previewing:false,previewTimer:null,serverMacros:[],drag:null,recording:false,recMode:'overwrite',recBaseT:0,recStart:0,recTimer:null,recRenderTimer:null,padResets:[],input:'virtual'};
+function edNotify(msg,isErr){var el=document.getElementById('ed-msg');if(!el)return;el.textContent=msg||'';el.className='ed-msg'+(isErr?' err':'');}
+function edCloneEv(ev){return Object.assign({},ev);}
+function edRoundT(t){return Math.round(t*10)/10;}
+function edFmtT(t){return String(Math.round(t*10)/10);}
+function edNum(v){return String(Math.round(v*1000)/1000);}
+function edClamp(v){return Math.max(-1,Math.min(1,v));}
+function edStrictNum(v){if(typeof v==='string'&&v.trim()==='')return NaN;if(typeof v!=='number'&&typeof v!=='string')return NaN;var n=Number(v);return isFinite(n)?n:NaN;}
+function edTargetLabel(){var t=ED.target;if(!t)return '当前宏';if(t.kind==='list')return '宏列表 #'+(t.index+1);if(t.kind==='extra')return '额外宏列表 #'+(t.index+1);return '当前宏';}
+function edAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function edValidateRaw(arr){
+  if(!Array.isArray(arr))throw new Error('宏 JSON 必须是事件数组');
+  var out=[];
+  for(var i=0;i<arr.length;i++){
+    var e=arr[i];
+    if(!e||typeof e!=='object')throw new Error('第 '+(i+1)+' 个事件格式无效');
+    if(typeof e.t!=='number'||!isFinite(e.t)||e.t<0)throw new Error('第 '+(i+1)+' 个事件时间无效');
+    var ev=e.ev;
+    if(!ev||typeof ev!=='object')throw new Error('第 '+(i+1)+' 个事件缺少 ev');
+    if(ev.type==='button'){
+      if(SWITCH_BTNS.indexOf(ev.name)<0)throw new Error('第 '+(i+1)+' 个事件按键名无效: '+ev.name);
+      out.push({t:e.t,ev:{type:'button',name:ev.name,pressed:!!ev.pressed}});
+    }else if(ev.type==='stick'){
+      if(ev.stick!=='left'&&ev.stick!=='right')throw new Error('第 '+(i+1)+' 个事件摇杆侧无效');
+      if(typeof ev.h!=='number'||!isFinite(ev.h)||typeof ev.v!=='number'||!isFinite(ev.v))throw new Error('第 '+(i+1)+' 个事件摇杆数值无效');
+      out.push({t:e.t,ev:{type:'stick',stick:ev.stick,h:edClamp(ev.h),v:edClamp(ev.v)}});
+    }else throw new Error('第 '+(i+1)+' 个事件类型无效: '+ev.type);
+  }
+  out.sort(function(a,b){return a.t-b.t;});
+  return out;
+}
+function edEventsToMacro(){return ED.events.map(function(e){return {t:e.t,ev:edCloneEv(e.ev)};});}
+function edSort(){ED.events.sort(function(a,b){return a.t-b.t;});}
+function edFromClean(list){ED.events=list.map(function(e){return {id:ED.nextId++,t:e.t,ev:edCloneEv(e.ev)};});edSort();}
+function edSnapshot(){return ED.events.map(function(e){return {t:e.t,ev:edCloneEv(e.ev)};});}
+function edPushUndo(){ED.undo.push(edSnapshot());if(ED.undo.length>100)ED.undo.shift();ED.redo=[];}
+function edRestore(snap){ED.events=snap.map(function(e){return {id:ED.nextId++,t:e.t,ev:edCloneEv(e.ev)};});edSort();ED.selected.clear();}
+function edVisible(){
+  var f=ED.filter;
+  return ED.events.filter(function(e){
+    if(f==='all')return true;
+    if(f==='button')return e.ev.type==='button';
+    if(f==='stick')return e.ev.type==='stick';
+    if(f==='press')return e.ev.type==='button'&&e.ev.pressed;
+    if(f==='release')return e.ev.type==='button'&&!e.ev.pressed;
+    return true;
+  });
+}
+function edScopeIds(){if(ED.selected.size)return Array.from(ED.selected);return edVisible().map(function(e){return e.id;});}
+function edFind(id){for(var i=0;i<ED.events.length;i++)if(ED.events[i].id===id)return ED.events[i];return null;}
+function edBtnOpts(sel){return SWITCH_BTNS.map(function(b){return '<option value="'+b+'"'+(b===sel?' selected':'')+'>'+b+'</option>';}).join('');}
+function edScrollToBlock(id){setTimeout(function(){var row=document.querySelector('#ed-blocks .ed-block[data-bid="'+id+'"]');if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});},0);}
+
+/* ---------- 间隔校对 ---------- */
+function edHeldButtons(){
+  var held={},order=[],lastId={};
+  ED.events.forEach(function(e){
+    if(e.ev.type!=='button')return;
+    var n=e.ev.name;
+    if(!(n in held))order.push(n);
+    held[n]=!!e.ev.pressed;lastId[n]=e.id;
+  });
+  var names=[];for(var i=0;i<order.length;i++){if(held[order[i]])names.push(order[i]);}
+  return {names:names,ids:names.map(function(n){return lastId[n];})};
+}
+function edAnalyzeTiming(){
+  var evs=ED.events,n=evs.length;
+  var stats={count:n,duration:0,minGap:null,maxGap:null,avgGap:0,noisy:0,unclosed:[]};
+  var issues=[];
+  if(!n)return {issues:issues,stats:stats};
+  stats.duration=evs[n-1].t-evs[0].t;
+  var gaps=[],sum=0;
+  for(var i=1;i<n;i++){var g=evs[i].t-evs[i-1].t;gaps.push(g);sum+=g;}
+  if(gaps.length){stats.minGap=Math.min.apply(null,gaps);stats.maxGap=Math.max.apply(null,gaps);stats.avgGap=sum/gaps.length;}
+  for(var i=1;i<n;i++){
+    if(Math.abs(evs[i].t-evs[i-1].t)<1e-9){
+      issues.push({kind:'dup',msg:'第 '+(i+1)+' 块与第 '+i+' 块时间相同（间隔 0ms）',ids:[evs[i-1].id,evs[i].id]});
+    }
+  }
+  var last={left:null,right:null};
+  for(var i=0;i<n;i++){
+    var e=evs[i];
+    if(e.ev.type==='stick'){
+      var side=e.ev.stick,prev=last[side];
+      if(prev){
+        var g2=e.t-prev.t;
+        if(g2<10-1e-9){
+          issues.push({kind:'stick',msg:'第 '+(i+1)+' 块：'+(side==='left'?'左':'右')+'摇杆距上一同侧摇杆仅 '+edFmtT(g2)+'ms（<10ms，回放将跳过此块）',ids:[prev.id,e.id]});
+        }
+      }
+      last[side]=e;
+    }
+  }
+  var h=edHeldButtons();stats.unclosed=h.names;
+  if(h.names.length){issues.push({kind:'unclosed',msg:'按键仍处于按下状态：'+h.names.join('、')+'（可在末尾补齐松开）',ids:h.ids});}
+  for(var i=0;i<n;i++){if(Math.abs(evs[i].t*10-Math.round(evs[i].t*10))>1e-6)stats.noisy++;}
+  return {issues:issues,stats:stats};
+}
+function edRenderTiming(analysis){
+  var box=document.getElementById('ed-timing');if(!box)return;
+  var a=analysis||edAnalyzeTiming(),s=a.stats,parts=[];
+  if(!s.count){box.innerHTML='<span class="ed-timing-tip">尚无积木：从上方积木盒添加，或读取宏库/导入 JSON 后这里会实时校对间隔</span>';return;}
+  var ok=a.issues.length===0;
+  parts.push('<span class="'+(ok?'ed-timing-ok':'ed-timing-warn')+'">'+(ok?'✓ 间隔校对通过':'⚠ 校对发现 '+a.issues.length+' 处问题')+'</span>');
+  parts.push('<span>共 '+s.count+' 块 · 总时长 '+(s.duration/1000).toFixed(2)+'s · 最小间隔 '+(s.minGap==null?'—':edFmtT(s.minGap))+'ms · 最大间隔 '+(s.maxGap==null?'—':edFmtT(s.maxGap))+'ms · 平均 '+(s.minGap==null?'—':edFmtT(s.avgGap))+'ms</span>');
+  if(s.noisy)parts.push('<span class="ed-timing-tip">ℹ '+s.noisy+' 块时间戳含额外小数（可“取整 0.1ms”）</span>');
+  var html='<div class="ed-timing-line">'+parts.join('<span class="ed-sep"></span>')+'</div>';
+  if(a.issues.length){
+    var shown=a.issues.slice(0,8);
+    html+='<div class="ed-check-list">'+shown.map(function(it){
+      var id=it.ids&&it.ids[0];
+      return '<div class="ed-check-item">'+(id?'<button onclick="edJumpTo('+id+')">定位</button>':'')+'<span>'+edAttr(it.msg)+'</span></div>';
+    }).join('')+(a.issues.length>8?'<div class="ed-check-item"><span>…还有 '+(a.issues.length-8)+' 处，可先修复或逐块检查</span></div>':'')+'</div>';
+  }
+  box.innerHTML=html;
+}
+
+/* ---------- 积木渲染 ---------- */
+function edRender(){
+  if(!ED.open)return;
+  var evs=ED.events,total=evs.length;
+  var minT=total?evs[0].t:0,maxT=total?evs[total-1].t:0,dur=Math.max(0,maxT-minT);
+  document.getElementById('ed-title').textContent='宏编辑器 — '+edTargetLabel()+(ED.dirty?' *':'');
+  document.getElementById('ed-stats').textContent=total+' 块 · 时长 '+(dur/1000).toFixed(2)+'s · 起点 '+edFmtT(minT)+'ms';
+  document.getElementById('ed-undo').disabled=!ED.undo.length;
+  document.getElementById('ed-redo').disabled=!ED.redo.length;
+  var t=ED.target||{kind:'current'};
+  var applyLabels={current:'应用到当前宏',list:'保存到宏列表 #'+(t.index+1),extra:'保存到额外宏列表 #'+(t.index+1)};
+  document.getElementById('ed-apply').textContent=applyLabels[t.kind]||'应用';
+  var analysis=edAnalyzeTiming();
+  var warnIds={};
+  analysis.issues.forEach(function(it){(it.ids||[]).forEach(function(id){warnIds[id]=true;});});
+  var vis=edVisible(),idxById={},seqById={};
+  for(var ii=0;ii<evs.length;ii++){idxById[evs[ii].id]=ii+1;seqById[evs[ii].id]=ii;}
+  var canMove=ED.filter==='all';
+  var html=[];
+  for(var i=0;i<vis.length;i++){
+    var e=vis[i],ev=e.ev,sel=ED.selected.has(e.id),seq=seqById[e.id],warn=!!warnIds[e.id];
+    var cls='ed-block '+(ev.type==='stick'?'stick':(ev.pressed?'press':'release'))+(sel?' sel':'')+(warn?' warn':'');
+    var brick;
+    if(ev.type==='button'){
+      brick='<span class="ed-chip ed-chip-button">按键</span>'+
+        '<select class="ed-brick-sel" onchange="edSetBtnName('+e.id+',this.value)">'+edBtnOpts(ev.name)+'</select>'+
+        '<select class="ed-brick-sel" onchange="edSetPressed('+e.id+',this.value)"><option value="1"'+(ev.pressed?' selected':'')+'>按下</option><option value="0"'+(!ev.pressed?' selected':'')+'>松开</option></select>';
+    }else{
+      brick='<span class="ed-chip ed-chip-stick">摇杆</span>'+
+        '<select class="ed-brick-sel" onchange="edSetStickSide('+e.id+',this.value)"><option value="left"'+(ev.stick==='left'?' selected':'')+'>左摇杆</option><option value="right"'+(ev.stick==='right'?' selected':'')+'>右摇杆</option></select>'+
+        '<label>h</label><input type="number" step="0.05" min="-1" max="1" value="'+edNum(ev.h)+'" onchange="edSetAxis('+e.id+',\'h\',this.value)">'+
+        '<label>v</label><input type="number" step="0.05" min="-1" max="1" value="'+edNum(ev.v)+'" onchange="edSetAxis('+e.id+',\'v\',this.value)">';
+    }
+    var gapHtml=seq>0?('<span class="ed-gap">Δ <input type="number" step="0.1" min="0" value="'+edFmtT(e.t-evs[seq-1].t)+'" title="与上一块的间隔" onchange="edSetGap('+e.id+',this.value)"> ms</span>'):'<span class="ed-gap" title="回放时从第一块开始计时">起始</span>';
+    html.push('<div class="'+cls+'" data-bid="'+e.id+'" ondragover="edBlockDragOver(event,'+e.id+')" ondragleave="edBlockDragLeave(event)" ondrop="edBlockDrop(event,'+e.id+')">'+
+      '<span class="ed-grip" draggable="true" title="拖动积木排序（保留原时间轴间隔）" ondragstart="edBlockDragStart(event,'+e.id+')" ondragend="edDragEnd(event)">⠿</span>'+
+      '<input type="checkbox" class="ed-check"'+(sel?' checked':'')+' onchange="edToggleSel('+e.id+',this.checked)">'+
+      '<span class="ed-idx">#'+(idxById[e.id]||'?')+(warn?' <span class="ed-warn-mark" title="校对提示，见上方间隔校对栏">⚠</span>':'')+'</span>'+
+      '<div class="ed-brick">'+
+        '<div class="ed-brick-row">'+brick+'</div>'+
+        '<div class="ed-brick-row ed-time-row">'+
+          '<label title="该块在宏内的绝对时间（回放从第一块开始计时）">@</label>'+
+          '<input type="number" step="0.1" min="0" value="'+edFmtT(e.t)+'" title="绝对时间(ms)" onchange="edSetT('+e.id+',this.value)">'+
+          '<span>ms</span>'+gapHtml+
+        '</div>'+
+      '</div>'+
+      '<div class="ed-block-actions">'+
+        '<button onclick="edMoveBlock('+e.id+',-1)"'+(canMove&&seq>0?'':' disabled')+' title="上移（保留时间轴）">↑</button>'+
+        '<button onclick="edMoveBlock('+e.id+',1)"'+(canMove&&seq<total-1?'':' disabled')+' title="下移（保留时间轴）">↓</button>'+
+        '<button onclick="edDup('+e.id+')">克隆</button>'+
+        '<button onclick="edDel('+e.id+')">删除</button>'+
+      '</div>'+
+    '</div>');
+  }
+  document.getElementById('ed-blocks').innerHTML=html.join('')||'<div class="ed-empty">'+(total?'当前筛选下没有积木':'暂无积木：从上方“积木盒”拖动或点“添加”，也可以读取宏库 / 导入 JSON 开始')+'</div>';
+  var all=document.getElementById('ed-sel-all');
+  if(all){
+    var selCount=0;
+    for(var j=0;j<vis.length;j++)if(ED.selected.has(vis[j].id))selCount++;
+    all.checked=vis.length>0&&selCount===vis.length;
+    all.indeterminate=selCount>0&&selCount<vis.length;
+  }
+  var scopeEl=document.getElementById('ed-scope');
+  if(scopeEl)scopeEl.textContent='作用范围: '+(ED.selected.size?('已选 '+ED.selected.size+' 块'):(ED.filter==='all'?('全部 '+total+' 块'):('当前筛选 '+vis.length+' 块')));
+  edRenderTiming(analysis);
+  edUpdateRecUi();
+}
+
+function edToggleSel(id,checked){if(checked)ED.selected.add(id);else ED.selected.delete(id);edRender();}
+function edSelectAll(checked){var vis=edVisible();if(checked){vis.forEach(function(e){ED.selected.add(e.id);});}else{vis.forEach(function(e){ED.selected.delete(e.id);});}edRender();}
+function edSetFilter(v){ED.filter=v;ED.selected.clear();edRender();}
+function edJumpTo(id){
+  var inVisible=edVisible().some(function(e){return e.id===id;});
+  if(!inVisible){ED.filter='all';document.getElementById('ed-filter').value='all';}
+  ED.selected=new Set([id]);
+  edRender();
+  var row=document.querySelector('#ed-blocks .ed-block[data-bid="'+id+'"]');
+  if(row&&row.scrollIntoView)row.scrollIntoView({block:'center'});
+}
+
+function edAfterChange(msg){ED.dirty=true;edSort();edRender();if(msg)edNotify(msg);}
+function edSetT(id,val){
+  var e=edFind(id);if(!e)return;
+  var t=edStrictNum(val);
+  if(!isFinite(t)||t<0){edNotify('时间必须是非负数字',true);edRender();return;}
+  edPushUndo();e.t=edRoundT(t);edAfterChange('已修改时间: '+edFmtT(e.t)+'ms');
+}
+function edSetGap(id,val){
+  var e=edFind(id);if(!e)return;
+  var idx=ED.events.indexOf(e);if(idx<0)return;
+  var v=edStrictNum(val);
+  if(!isFinite(v)||v<0){edNotify('间隔必须是非负数字',true);edRender();return;}
+  if(idx===0){edSetT(id,val);return;}
+  var prev=ED.events[idx-1],oldGap=e.t-prev.t,delta=edRoundT(v)-oldGap;
+  if(Math.abs(delta)<1e-9){edRender();return;}
+  edPushUndo();
+  for(var i=idx;i<ED.events.length;i++)ED.events[i].t=edRoundT(ED.events[i].t+delta);
+  edAfterChange('已修改间隔: '+edFmtT(v)+'ms（本块及后续块整体平移 '+edFmtT(delta)+'ms）');
+}
+function edSetBtnName(id,val){
+  var e=edFind(id);if(!e||e.ev.type!=='button')return;
+  if(SWITCH_BTNS.indexOf(val)<0){edNotify('按键名无效: '+val,true);edRender();return;}
+  edPushUndo();e.ev.name=val;edAfterChange('已修改按键: '+val);
+}
+function edSetPressed(id,val){
+  var e=edFind(id);if(!e||e.ev.type!=='button')return;
+  edPushUndo();e.ev.pressed=(val==='1');edAfterChange('已修改状态: '+(e.ev.pressed?'按下':'松开'));
+}
+function edSetStickSide(id,val){
+  var e=edFind(id);if(!e||e.ev.type!=='stick')return;
+  edPushUndo();e.ev.stick=(val==='right'?'right':'left');edAfterChange('已修改摇杆: '+(e.ev.stick==='left'?'左':'右'));
+}
+function edSetAxis(id,axis,val){
+  var e=edFind(id);if(!e||e.ev.type!=='stick'||(axis!=='h'&&axis!=='v'))return;
+  var v=edStrictNum(val);
+  if(!isFinite(v)){edNotify('摇杆数值必须是数字',true);edRender();return;}
+  edPushUndo();e.ev[axis]=edClamp(v);edAfterChange('已修改 '+axis+'='+edNum(e.ev[axis]));
+}
+function edDup(id){
+  var e=edFind(id);if(!e)return;
+  edPushUndo();
+  var ne={id:ED.nextId++,t:edRoundT(e.t+100),ev:edCloneEv(e.ev)};
+  ED.events.push(ne);ED.selected=new Set([ne.id]);
+  edAfterChange('已克隆积木（时间 +100ms）');
+}
+function edDel(id){
+  var e=edFind(id);if(!e)return;
+  edPushUndo();
+  ED.events=ED.events.filter(function(x){return x.id!==id;});
+  ED.selected.delete(id);
+  edAfterChange('已删除积木');
+}
+function edDelSel(){
+  var ids=edScopeIds();
+  if(!ids.length){edNotify('没有可删除的积木',true);return;}
+  edPushUndo();
+  var set=new Set(ids);
+  ED.events=ED.events.filter(function(e){return !set.has(e.id);});
+  ED.selected.clear();
+  edAfterChange('已删除 '+ids.length+' 块积木');
+}
+function edCopy(){
+  var ids=edScopeIds();
+  if(!ids.length){edNotify('没有可复制的积木',true);return;}
+  var set=new Set(ids);
+  ED.clipboard=ED.events.filter(function(e){return set.has(e.id);}).map(function(e){return {t:e.t,ev:edCloneEv(e.ev)};});
+  edNotify('已复制 '+ED.clipboard.length+' 块积木');
+}
+function edPaste(){
+  if(!ED.clipboard.length){edNotify('剪贴板为空，先复制积木',true);return;}
+  edPushUndo();
+  var firstT=Math.min.apply(null,ED.clipboard.map(function(e){return e.t;}));
+  var base=(ED.events.length?ED.events[ED.events.length-1].t+100:0);
+  var shift=base-firstT,added=[];
+  ED.clipboard.forEach(function(c){
+    var ne={id:ED.nextId++,t:edRoundT(c.t+shift),ev:edCloneEv(c.ev)};
+    ED.events.push(ne);added.push(ne.id);
+  });
+  ED.selected=new Set(added);
+  edAfterChange('已粘贴 '+added.length+' 块积木到末尾');
+}
+function edShift(){
+  var d=edStrictNum(document.getElementById('ed-shift-val').value);
+  if(!isFinite(d)||d===0){edNotify('平移毫秒数必须是非零数字',true);return;}
+  var ids=edScopeIds();
+  if(!ids.length){edNotify('没有可平移的积木',true);return;}
+  var set=new Set(ids),minT=Infinity;
+  ED.events.forEach(function(e){if(set.has(e.id)&&e.t<minT)minT=e.t;});
+  if(minT+d<0){edNotify('平移后时间将小于 0，已取消',true);return;}
+  edPushUndo();
+  ED.events.forEach(function(e){if(set.has(e.id))e.t=edRoundT(e.t+d);});
+  edAfterChange('已平移 '+ids.length+' 块积木 '+(d>0?'+':'')+d+'ms');
+}
+function edScale(){
+  var pct=edStrictNum(document.getElementById('ed-scale-val').value);
+  if(!isFinite(pct)||pct<=0||pct===100){edNotify('缩放比例必须是正数且不等于 100',true);return;}
+  var ids=edScopeIds();
+  if(!ids.length){edNotify('没有可缩放的积木',true);return;}
+  var set=new Set(ids),base=Infinity;
+  ED.events.forEach(function(e){if(set.has(e.id)&&e.t<base)base=e.t;});
+  edPushUndo();
+  ED.events.forEach(function(e){if(set.has(e.id))e.t=Math.round((base+(e.t-base)*pct/100)*10)/10;});
+  edAfterChange('已缩放 '+ids.length+' 块积木 ×'+(pct/100));
+}
+function edUndo(){
+  if(!ED.undo.length){edNotify('没有可撤销的操作',true);return;}
+  ED.redo.push(edSnapshot());
+  edRestore(ED.undo.pop());
+  ED.dirty=true;edRender();edNotify('已撤销');
+}
+function edRedo(){
+  if(!ED.redo.length){edNotify('没有可重做的操作',true);return;}
+  ED.undo.push(edSnapshot());
+  edRestore(ED.redo.pop());
+  ED.dirty=true;edRender();edNotify('已重做');
+}
+
+/* ---------- 时间校对按钮 ---------- */
+function edRunCheck(){
+  var a=edAnalyzeTiming();
+  edRender();
+  if(a.issues.length)edNotify('间隔校对发现 '+a.issues.length+' 处问题，详见“间隔校对”栏（可点击定位）',true);
+  else if(!a.stats.count)edNotify('暂无积木可校对');
+  else edNotify('间隔校对通过：共 '+a.stats.count+' 块，总时长 '+(a.stats.duration/1000).toFixed(2)+'s');
+}
+function edRoundTimes(){
+  if(!ED.events.length){edNotify('没有积木',true);return;}
+  edPushUndo();
+  ED.events.forEach(function(e){e.t=edRoundT(e.t);});
+  edAfterChange('已将全部时间戳取整至 0.1ms');
+}
+function edFixStickGaps(){
+  var a=edAnalyzeTiming();
+  if(!a.issues.some(function(i){return i.kind==='stick';})){edNotify('摇杆相邻间隔均已 ≥10ms，无需修复');return;}
+  edPushUndo();
+  var evs=ED.events,last={left:null,right:null},cum=0,fixed=0;
+  for(var i=0;i<evs.length;i++){
+    var e=evs[i];
+    e.t=edRoundT(e.t+cum);
+    if(e.ev.type==='stick'){
+      var side=e.ev.stick;
+      if(last[side]!==null&&e.t-last[side]<10-1e-9){
+        var d=edRoundT(10-(e.t-last[side]));
+        cum=edRoundT(cum+d);e.t=edRoundT(e.t+d);fixed++;
+      }
+      last[side]=e.t;
+    }
+  }
+  edAfterChange('已修复 '+fixed+' 处摇杆间隔（本块及后续积木顺延，保证 ≥10ms）');
+}
+function edFixOpenButtons(){
+  var h=edHeldButtons();
+  if(!h.names.length){edNotify('没有仍处于按下状态的按键');return;}
+  edPushUndo();
+  var base=ED.events.length?ED.events[ED.events.length-1].t+100:100,added=[];
+  h.names.forEach(function(name,i){
+    var ne={id:ED.nextId++,t:edRoundT(base+i*10),ev:{type:'button',name:name,pressed:false}};
+    ED.events.push(ne);added.push(ne.id);
+  });
+  ED.selected=new Set(added);
+  edAfterChange('已在末尾补齐 '+h.names.length+' 个按键松开积木');
+}
+
+/* ---------- 积木盒 / 拖拽 ---------- */
+function edPaletteEvent(kind){
+  if(kind==='button'){
+    var bn=document.getElementById('ed-pal-btn').value;
+    if(SWITCH_BTNS.indexOf(bn)<0){edNotify('按键无效: '+bn,true);return null;}
+    return {type:'button',name:bn,pressed:document.getElementById('ed-pal-pressed').value==='1'};
+  }
+  var side=document.getElementById('ed-pal-stick').value;
+  if(side!=='left'&&side!=='right'){edNotify('摇杆侧无效',true);return null;}
+  var h=edStrictNum(document.getElementById('ed-pal-h').value),v=edStrictNum(document.getElementById('ed-pal-v').value);
+  if(!isFinite(h)||!isFinite(v)){edNotify('摇杆 h/v 必须是数字',true);return null;}
+  return {type:'stick',stick:side,h:edClamp(h),v:edClamp(v)};
+}
+/* 八向摇杆积木：正向 ±1，对角 ±0.7071，回中 0,0（v 向上为正） */
+var ED_DIR8={
+  ul:[-0.7071,0.7071], u:[0,1], ur:[0.7071,0.7071],
+  l:[-1,0], c:[0,0], r:[1,0],
+  dl:[-0.7071,-0.7071], d:[0,-1], dr:[0.7071,-0.7071]
+};
+var ED_DIR8_NAME={ul:'左上',u:'上',ur:'右上',l:'左',c:'回中',r:'右',dl:'左下',d:'下',dr:'右下'};
+function edPaletteDirEvent(dir){
+  var hv=ED_DIR8[dir];
+  if(!hv){edNotify('摇杆方向无效: '+dir,true);return null;}
+  var side=document.getElementById('ed-pal-dir-stick').value;
+  if(side!=='left'&&side!=='right'){edNotify('摇杆侧无效',true);return null;}
+  return {type:'stick',stick:side,h:hv[0],v:hv[1]};
+}
+function edPaletteDir(dir,index){
+  var ev=edPaletteDirEvent(dir);if(!ev)return null;
+  var gap=edNewGap();if(gap==null)return null;
+  if(!ED.events.length)gap=0;
+  if(index==null)index=ED.events.length;
+  edPushUndo();
+  var ne=edInsertEv(ev,gap,index);
+  ED.selected=new Set([ne.id]);ED.filter='all';
+  var fs=document.getElementById('ed-filter');if(fs)fs.value='all';
+  edAfterChange('已添加'+ED_DIR8_NAME[dir]+'摇杆积木 @ '+edFmtT(ne.t)+'ms（新间隔 '+edFmtT(gap)+'ms）');
+  edScrollToBlock(ne.id);
+  return ne;
+}
+function edNewGap(){
+  var el=document.getElementById('ed-gap-val');
+  var v=edStrictNum(el?el.value:'');
+  if(!isFinite(v)||v<0){edNotify('新积木间隔必须是非负数字',true);return null;}
+  return v;
+}
+function edInsertEv(ev,gap,index){
+  if(index==null||index<0||index>ED.events.length)index=ED.events.length;
+  var t;
+  if(!ED.events.length){t=0;index=0;}
+  else if(index>=ED.events.length){t=ED.events[ED.events.length-1].t+gap;}
+  else{
+    var firstT=ED.events[index].t;
+    for(var i=index;i<ED.events.length;i++)ED.events[i].t=edRoundT(ED.events[i].t+gap);
+    t=index===0?firstT:ED.events[index-1].t+gap;
+  }
+  var ne={id:ED.nextId++,t:edRoundT(t),ev:ev};
+  ED.events.splice(index,0,ne);
+  return ne;
+}
+function edPaletteAdd(kind,index){
+  var ev=edPaletteEvent(kind);if(!ev)return null;
+  var gap=edNewGap();if(gap==null)return null;
+  if(!ED.events.length)gap=0;
+  if(index==null)index=ED.events.length;
+  edPushUndo();
+  var ne=edInsertEv(ev,gap,index);
+  ED.selected=new Set([ne.id]);ED.filter='all';
+  var fs=document.getElementById('ed-filter');if(fs)fs.value='all';
+  edAfterChange('已添加积木 @ '+edFmtT(ne.t)+'ms（新间隔 '+edFmtT(gap)+'ms）');
+  edScrollToBlock(ne.id);
+  return ne;
+}
+function edAddEvent(){return edPaletteAdd('button');}
+function edPaletteDragStart(e,kind){
+  var tg=(e.target&&e.target.tagName)||'';
+  if(/^(INPUT|SELECT|OPTION|BUTTON|TEXTAREA)$/.test(tg)){e.preventDefault();return;}
+  var ev=edPaletteEvent(kind);if(!ev){e.preventDefault();return;}
+  ED.drag={kind:'palette',ev:edCloneEv(ev)};
+  try{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain','switch-palette-'+kind);}catch(err){}
+}
+function edBlockDragStart(e,id){
+  if(ED.filter!=='all'){e.preventDefault();edNotify('请先切回「全部」再拖动排序（或用 ↑↓ 按钮）',true);return;}
+  ED.drag={kind:'block',id:id};
+  try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','switch-block-'+id);}catch(err){}
+}
+function edClearDropMarks(){
+  var bs=document.querySelectorAll('.ed-block.drop-before');
+  for(var i=0;i<bs.length;i++)bs[i].classList.remove('drop-before');
+  var d=document.getElementById('ed-drop-end');if(d)d.classList.remove('over');
+}
+function edBlockDragOver(e,id){
+  if(!ED.drag)return;
+  e.preventDefault();
+  try{e.dataTransfer.dropEffect=ED.drag.kind==='palette'?'copy':'move';}catch(err){}
+  var bs=document.querySelectorAll('.ed-block.drop-before');
+  for(var i=0;i<bs.length;i++){if(bs[i].getAttribute('data-bid')!==String(id))bs[i].classList.remove('drop-before');}
+  if(e.currentTarget&&e.currentTarget.classList)e.currentTarget.classList.add('drop-before');
+}
+function edBlockDragLeave(e){
+  if(!e.currentTarget)return;
+  if(e.relatedTarget&&e.currentTarget.contains(e.relatedTarget))return;
+  e.currentTarget.classList.remove('drop-before');
+}
+function edBlockDrop(e,targetId){
+  if(!ED.drag)return;
+  e.preventDefault();e.stopPropagation();
+  var drag=ED.drag;ED.drag=null;edClearDropMarks();
+  var idx=ED.events.findIndex(function(x){return x.id===targetId;});
+  if(idx<0)idx=ED.events.length;
+  if(drag.kind==='palette'){
+    var gap=edNewGap();if(gap==null)return;
+    if(!ED.events.length)gap=0;
+    edPushUndo();
+    var ne=edInsertEv(edCloneEv(drag.ev),gap,idx);
+    ED.selected=new Set([ne.id]);ED.filter='all';
+    var fs=document.getElementById('ed-filter');if(fs)fs.value='all';
+    edAfterChange('已插入积木 @ '+edFmtT(ne.t)+'ms（新间隔 '+edFmtT(gap)+'ms）');
+    edScrollToBlock(ne.id);
+  }else if(drag.kind==='block'){
+    edReorderTo(drag.id,targetId);
+  }
+}
+function edDropEndOver(e){
+  if(!ED.drag)return;
+  e.preventDefault();
+  var d=document.getElementById('ed-drop-end');if(d)d.classList.add('over');
+}
+function edDropEndLeave(e){
+  var d=document.getElementById('ed-drop-end');
+  if(!d)return;
+  if(e.relatedTarget&&d.contains(e.relatedTarget))return;
+  d.classList.remove('over');
+}
+function edDropEndDrop(e){
+  if(!ED.drag)return;
+  e.preventDefault();
+  var drag=ED.drag;ED.drag=null;edClearDropMarks();
+  if(drag.kind==='palette'){
+    var gap=edNewGap();if(gap==null)return;
+    if(!ED.events.length)gap=0;
+    edPushUndo();
+    var ne=edInsertEv(edCloneEv(drag.ev),gap,ED.events.length);
+    ED.selected=new Set([ne.id]);ED.filter='all';
+    var fs=document.getElementById('ed-filter');if(fs)fs.value='all';
+    edAfterChange('已追加积木 @ '+edFmtT(ne.t)+'ms');
+    edScrollToBlock(ne.id);
+  }else if(drag.kind==='block'){
+    edReorderTo(drag.id,null);
+  }
+}
+function edDragEnd(){ED.drag=null;edClearDropMarks();}
+function edReorderTo(id,beforeId){
+  if(ED.filter!=='all'){edNotify('请先切回「全部」再调整顺序',true);return;}
+  if(beforeId===id)return;
+  var evs=ED.events,from=evs.findIndex(function(e){return e.id===id;});
+  if(from<0)return;
+  var times=evs.map(function(e){return e.t;});
+  var arr=evs.slice(),moved=arr.splice(from,1)[0];
+  var to;
+  if(beforeId==null)to=arr.length;
+  else{to=arr.findIndex(function(e){return e.id===beforeId;});if(to<0)to=arr.length;}
+  arr.splice(to,0,moved);
+  var changed=false;
+  for(var i=0;i<arr.length;i++){if(arr[i]!==evs[i]){changed=true;break;}}
+  if(!changed)return;
+  edPushUndo();
+  for(var k=0;k<arr.length;k++)arr[k].t=times[k];
+  ED.events=arr;
+  edAfterChange('已调整积木顺序（保留原时间轴间隔）');
+}
+function edMoveBlock(id,dir){
+  if(ED.filter!=='all'){edNotify('请先切回「全部」再调整顺序',true);return;}
+  var i=ED.events.findIndex(function(e){return e.id===id;}),j=i+dir;
+  if(i<0||j<0||j>=ED.events.length)return;
+  edPushUndo();
+  var times=ED.events.map(function(e){return e.t;});
+  var arr=ED.events.slice(),tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;
+  for(var k=0;k<arr.length;k++)arr[k].t=times[k];
+  ED.events=arr;
+  ED.selected=new Set([id]);
+  edAfterChange('已移动积木：位置 '+(i+1)+' → '+(j+1)+'（保留原时间轴间隔）');
+}
+
+/* ---------- 宏库 API ---------- */
+function edApi(method,url,body){
+  var opt={method:method,cache:'no-store'};
+  if(body!==undefined){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body);}
+  return fetch(url,opt).then(function(r){
+    return r.text().then(function(txt){
+      var data={};
+      try{data=txt?JSON.parse(txt):{};}catch(e){data={error:txt||('HTTP '+r.status)};}
+      return {ok:r.ok,status:r.status,data:data};
+    });
+  });
+}
+function edSyncLibSelect(){
+  var sel=document.getElementById('ed-lib-select');if(!sel)return;
+  if(ED.file&&ED.serverMacros.some(function(m){return m.file===ED.file;}))sel.value=ED.file;
+  else sel.value='';
+}
+function edLoadLibrary(){
+  return edApi('GET','/api/macros').then(function(res){
+    if(!res.ok)throw new Error(res.data.error||('HTTP '+res.status));
+    ED.serverMacros=res.data.macros||[];
+    var sel=document.getElementById('ed-lib-select'),cur=sel.value;
+    sel.innerHTML='<option value="">— 宏库 ('+ED.serverMacros.length+') —</option>'+ED.serverMacros.map(function(m){
+      var nm=m.name||m.file;
+      return '<option value="'+edAttr(m.file)+'">'+edAttr(nm)+' ('+(m.events||0)+' 事件'+(m.error?' ⚠ 无效':'')+')</option>';
+    }).join('');
+    var want=ED.file||cur;
+    if(want&&ED.serverMacros.some(function(m){return m.file===want;}))sel.value=want;
+    else sel.value='';
+    return ED.serverMacros;
+  }).catch(function(e){edNotify('宏库加载失败: '+e.message,true);return [];});
+}
+function edLibPickName(){
+  var sel=document.getElementById('ed-lib-select'),file=sel?sel.value:'';
+  if(!file)return;
+  var meta=(ED.serverMacros||[]).find(function(m){return m.file===file;});
+  var nm=meta&&meta.name?meta.name:file.replace(/\.json$/i,'');
+  ED.name=nm;
+  document.getElementById('ed-name').value=nm;
+}
+function edLibLoad(skipConfirm){
+  var file=document.getElementById('ed-lib-select').value;
+  if(!file){edNotify('请先在宏库下拉框选择要读取的宏',true);return;}
+  if(!skipConfirm&&ED.dirty&&!confirm('当前编辑内容尚未应用，读取将丢弃修改。确定继续？'))return;
+  return edApi('GET','/api/macro?name='+encodeURIComponent(file)).then(function(res){
+    if(!res.ok)throw new Error(res.data.error||('HTTP '+res.status));
+    var norm=edValidateRaw(res.data.macro);
+    if(ED.previewing)edStopPreview(true);
+    ED.events=[];ED.target={kind:'current',index:undefined};
+    ED.name=res.data.name||file.replace(/\.json$/i,'');ED.file=res.data.file||file;
+    ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.filter='all';ED.drag=null;
+    edFromClean(norm);
+    document.getElementById('ed-name').value=ED.name;
+    document.getElementById('ed-filter').value='all';
+    edSyncLibSelect();
+    edRender();edNotify('已读取宏库: '+ED.name+'（'+norm.length+' 块），可拖拽积木编辑后“应用”到当前宏');
+    return true;
+  }).catch(function(e){edNotify('读取失败: '+e.message,true);return false;});
+}
+function edLibSave(){
+  var name=document.getElementById('ed-name').value.trim();
+  if(!name){edNotify('请输入宏名称',true);return;}
+  var clean=edEventsToMacro();
+  function post(overwrite){
+    edApi('POST','/api/macro',{name:name,macro:clean,overwrite:!!overwrite}).then(function(res){
+      if(res.ok){
+        ED.name=res.data.name||name.replace(/\.json$/i,'');
+        ED.file=res.data.file||(ED.name+'.json');
+        document.getElementById('ed-name').value=ED.name;
+        edNotify('已保存到宏库: '+ED.name+'.json');
+        edLoadLibrary().then(function(){edSyncLibSelect();});
+        edRender();
+      }else if(res.status===409){
+        if(confirm('宏库中已存在“'+name+'”，是否覆盖？'))post(true);
+        else edNotify('已取消保存');
+      }else throw new Error(res.data.error||('HTTP '+res.status));
+    }).catch(function(e){edNotify('保存失败: '+e.message,true);});
+  }
+  post(false);
+}
+function edLibDelete(){
+  var file=document.getElementById('ed-lib-select').value;
+  if(!file){edNotify('请先在宏库下拉框选择要删除的宏',true);return;}
+  if(!confirm('确定删除宏库文件《'+file+'》？此操作不可恢复（不会影响已加载到编辑器的内容）。'))return;
+  edApi('DELETE','/api/macro?name='+encodeURIComponent(file)).then(function(res){
+    if(!res.ok)throw new Error(res.data.error||('HTTP '+res.status));
+    if(ED.file===file)ED.file='';
+    edNotify('已删除宏库文件: '+file);
+    edLoadLibrary().then(function(){edSyncLibSelect();});
+  }).catch(function(e){edNotify('删除失败: '+e.message,true);});
+}
+
+/* ---------- 打开 / 关闭 / 预览 / 应用 ---------- */
+function openMacroEditor(kind,index){
+  if(recording){showToast('录制中，请先停止录制再编辑');return;}
+  if(ED.recording){showToast('宏编辑器中正在录制，请先停止录制');return;}
+  if(ED.open&&ED.dirty&&!confirm('宏编辑器中有未应用的修改，重新打开将丢弃这些修改。确定继续？'))return;
+  kind=kind||'current';
+  var src,label,name;
+  if(kind==='list'){
+    index=Number(index);if(!macroList[index]){showToast('列表项不存在');return;}
+    src=macroList[index];label='宏列表 #'+(index+1);name='列表宏'+(index+1);
+  }else if(kind==='extra'){
+    index=Number(index);if(!extraList[index]){showToast('列表项不存在');return;}
+    src=extraList[index];label='额外宏列表 #'+(index+1);name='额外宏'+(index+1);
+  }else{
+    kind='current';index=undefined;src=macro;label='当前宏';name=ED.name||'当前宏';
+  }
+  var norm;
+  try{norm=edValidateRaw(src);}catch(e){showToast('宏数据无法编辑: '+e.message);return;}
+  ED.open=true;ED.target={kind:kind,index:index};ED.name=name;ED.file='';ED.filter='all';ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.drag=null;ED.recording=false;ED.macroRev=macroRev;
+  edFromClean(norm);
+  if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock();
+  document.getElementById('ed-filter').value='all';
+  document.getElementById('ed-name').value=name;
+  document.getElementById('ed-lib-select').value='';
+  document.getElementById('ed-pal-type')&&0;
+  if(document.getElementById('ed-pal-btn')&&!document.getElementById('ed-pal-btn').innerHTML)document.getElementById('ed-pal-btn').innerHTML=edBtnOpts('a');
+  edNotify('');
+  document.getElementById('ed-overlay').classList.add('open');
+  _setView('editor');
+  edRender();edLoadLibrary();
+}
+function edClose(){
+  if(!ED.open)return;
+  if(ED.recording){edNotify('录制中，请先停止录制再关闭',true);return;}
+  if(ED.dirty&&!confirm('有未应用的修改，关闭将丢弃。确定关闭？'))return;
+  if(ED.previewing)edStopPreview(true);
+  document.getElementById('ed-overlay').classList.remove('open');
+  ED.open=false;ED.target=null;ED.events=[];ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.name='';ED.file='';ED.drag=null;ED.recording=false;ED.macroRev=macroRev;
+  _setView('main');
+}
+function edStopPreview(silent){
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'stop'}));
+  ED.previewing=false;
+  if(ED.previewTimer){clearTimeout(ED.previewTimer);ED.previewTimer=null;}
+  if(!silent)edNotify('已停止预览');
+}
+function edPreview(fromSel){
+  if(recording||ED.recording){edNotify('录制中，无法预览',true);return;}
+  if(switchState!=='connected'){edNotify('Switch 未连接，连接后再预览',true);return;}
+  if(!ED.events.length){edNotify('没有可预览的积木',true);return;}
+  if(!ws||ws.readyState!==1){edNotify('WebSocket 未连接，无法预览',true);return;}
+  var slice=ED.events;
+  if(fromSel){
+    if(!ED.selected.size){edNotify('请先勾选要从哪块积木开始预览',true);return;}
+    var minIdx=0;
+    for(var i=0;i<ED.events.length;i++){if(ED.selected.has(ED.events[i].id)){minIdx=i;break;}}
+    slice=ED.events.slice(minIdx);
+  }
+  var m=slice.map(function(e){return {t:e.t,ev:edCloneEv(e.ev)};});
+  ws.send(JSON.stringify({type:'play',macro:m,loops:1,interval:0}));
+  ED.previewing=true;
+  if(ED.previewTimer)clearTimeout(ED.previewTimer);
+  var dur=Math.max(0,(m[m.length-1].t-m[0].t)/1000);
+  ED.previewTimer=setTimeout(function(){ED.previewing=false;edNotify('预览结束');},dur*1000+300);
+  edNotify('预览中… 共 '+m.length+' 块，时长 '+dur.toFixed(2)+'s');
+}
+function edApply(){
+  if(!ED.open)return;
+  if(ED.recording){edNotify('录制中，请先停止录制再应用',true);return;}
+  if(ED.previewing)edStopPreview(true);
+  var clean=edEventsToMacro(),t=ED.target;
+  if(!t||t.kind==='current'){
+    macro=clean;macroRev++;ED.macroRev=macroRev;
+    if(ED.file)setCurrentMacroName(ED.file);
+    else if(ED.name&&ED.name!=='当前宏'){setCurrentMacroName(/\.json$/i.test(ED.name)?ED.name:ED.name+'.json');}
+    else if(!ED.name)setCurrentMacroName('未命名');
+    var c=document.getElementById('rec-count');if(c)c.textContent=macro.length+' 事件';
+  }else if(t.kind==='list'){
+    if(!macroList[t.index]){edNotify('目标列表项已不存在',true);return;}
+    var ln=macroList[t.index].name;macroList[t.index]=clean;if(ln)macroList[t.index].name=ln;renderList();
+  }else if(t.kind==='extra'){
+    if(!extraList[t.index]){edNotify('目标列表项已不存在',true);return;}
+    var en=extraList[t.index].name;extraList[t.index]=clean;if(en)extraList[t.index].name=en;renderExtra();
+  }
+  ED.dirty=false;edRender();edNotify('已应用到'+edTargetLabel()+'（'+clean.length+' 块）');
+}
+function edNew(){
+  if(ED.recording){edNotify('录制中，请先停止录制',true);return;}
+  if(ED.dirty&&!confirm('当前编辑内容尚未应用，新建将丢弃修改。确定继续？'))return;
+  if(ED.previewing)edStopPreview(true);
+  ED.target={kind:'current',index:undefined};ED.name='';ED.file='';ED.events=[];ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.filter='all';ED.drag=null;
+  document.getElementById('ed-filter').value='all';
+  document.getElementById('ed-name').value='';
+  document.getElementById('ed-lib-select').value='';
+  edRender();edNotify('已新建空宏，从上方积木盒开始搭建吧');
+}
+
+/* ---------- 导入 / 导出 ---------- */
+function edImportFile(){
+  if(ED.recording){edNotify('录制中，请先停止录制',true);return;}
+  var f=document.createElement('input');f.type='file';f.accept='.json,application/json';
+  f.onchange=function(){
+    var file=f.files&&f.files[0];if(!file)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var arr=edValidateRaw(JSON.parse(rd.result));
+        edPushUndo();
+        edFromClean(arr);ED.selected.clear();ED.dirty=true;
+        ED.name=file.name.replace(/\.json$/i,'');ED.file='';
+        ED.filter='all';document.getElementById('ed-filter').value='all';
+        document.getElementById('ed-name').value=ED.name;
+        document.getElementById('ed-lib-select').value='';
+        edRender();edNotify('已导入 '+file.name+'（'+arr.length+' 块）');
+      }catch(e){edNotify('导入失败: '+e.message,true);}
+    };
+    rd.readAsText(file);
+  };
+  f.click();
+}
+function edExportFile(){
+  var clean=edEventsToMacro();
+  var name=(ED.name||'macro').replace(/[\\/:*?"<>|]/g,'_');
+  if(!/\.json$/i.test(name))name+='.json';
+  var b=new Blob([JSON.stringify(clean)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
+  edNotify('已导出 '+name+'（'+clean.length+' 块）');
+}
+function edInit(){
+  var b=document.getElementById('ed-pal-btn');
+  if(b)b.innerHTML=edBtnOpts('a');
+  var st=document.getElementById('ed-pal-stick');
+  if(st){st.value='left';}
+  var st8=document.getElementById('ed-pal-dir-stick');
+  if(st8){st8.value='left';}
+  edBindPadStick('ed-pad-lstick','ed-pad-lknob','left');
+  edBindPadStick('ed-pad-rstick','ed-pad-rknob','right');
+  edSyncInputToMode(mode);
+  edUpdateRecUi();
+  _setView('main');
+  setCurrentMacroName(currentMacroName);
+}
+/* ===== 界面切换：主界面 / 映射设置 / 宏编辑器（独立视图，保留编辑状态） ===== */
+function _setView(name){
+  currentView=(name==='editor'||name==='maps')?name:'main';
+  var isMain=currentView==='main',isMaps=currentView==='maps',isEditor=currentView==='editor';
+  var mv=document.getElementById('main-view'),mp=document.getElementById('maps-view'),ev=document.getElementById('editor-view');
+  if(mv){mv.classList.toggle('active',isMain);mv.setAttribute('aria-hidden',isMain?'false':'true');}
+  if(mp){mp.classList.toggle('active',isMaps);mp.setAttribute('aria-hidden',isMaps?'false':'true');}
+  if(ev){ev.classList.toggle('active',isEditor);ev.setAttribute('aria-hidden',isEditor?'false':'true');}
+  var mb=document.getElementById('view-main-btn'),pb=document.getElementById('view-maps-btn'),eb=document.getElementById('view-editor-btn');
+  if(mb){mb.classList.toggle('active',isMain);mb.setAttribute('aria-selected',isMain.toString());}
+  if(pb){pb.classList.toggle('active',isMaps);pb.setAttribute('aria-selected',isMaps.toString());}
+  if(eb){eb.classList.toggle('active',isEditor);eb.setAttribute('aria-selected',isEditor.toString());}
+  var ov=document.getElementById('ed-overlay');if(ov)ov.classList.toggle('open',isEditor&&typeof ED!=='undefined'&&ED.open);
+  if(isEditor&&typeof edUpdateRecUi==='function'&&typeof ED!=='undefined'&&ED.open)edUpdateRecUi();
+  if(typeof window!=='undefined'&&window.scrollTo)window.scrollTo(0,0);
+}
+function edSyncCurrentFromMain(){
+  if(!ED.open||!ED.target||ED.target.kind!=='current')return;
+  if(ED.macroRev===macroRev)return;
+  if(ED.dirty&&!confirm('主界面当前宏已更新（可能刚完成录制）。载入最新内容将丢弃编辑器中未应用的修改，是否载入？'))return;
+  var norm;
+  try{norm=edValidateRaw(macro);}catch(e){edNotify('主界面宏数据无法载入编辑器: '+e.message,true);return;}
+  ED.file='';ED.name='当前宏';ED.filter='all';ED.selected.clear();ED.undo=[];ED.redo=[];ED.dirty=false;ED.drag=null;
+  if(ED.previewing)edStopPreview(true);
+  document.getElementById('ed-filter').value='all';
+  document.getElementById('ed-lib-select').value='';
+  document.getElementById('ed-name').value='当前宏';
+  edFromClean(norm);
+  ED.macroRev=macroRev;
+  edRender();
+  edNotify('已载入主界面当前宏（'+ED.events.length+' 块）');
+}
+function switchView(name){
+  if(name==='editor'){
+    if(ED.recording){if(typeof edNotify==='function')edNotify('录制中，请先停止录制再切换界面',true);return;}
+    if(recording){
+      toggleRec();
+      if(ED.open&&ED.target&&ED.target.kind!=='current')showToast('已停止主界面录制（编辑器仍保留当前列表宏编辑）');
+    }
+    if(!ED.open){openMacroEditor('current');return;}
+    edSyncCurrentFromMain();
+    _setView('editor');
+  }else if(name==='maps'){
+    if(ED.recording){if(typeof edNotify==='function')edNotify('录制中，请先停止录制再切换界面',true);return;}
+    if(recording){showToast('主界面录制中，请先停止录制再切换界面');return;}
+    if(ED.previewing)edStopPreview(true);
+    _setView('maps');
+  }else{
+    if(ED.recording){if(typeof edNotify==='function')edNotify('录制中，请先停止录制再切换界面',true);return;}
+    if(ED.previewing)edStopPreview(true);
+    _setView('main');
+  }
+}
+
+/* ===== 编辑器内录制：虚拟/键盘/XInput/原装 NS Pro/Switch 2 Pro 输入统一进入编辑器积木 ===== */
+function edInputModeName(){
+  var src=(typeof ED!=='undefined'&&ED&&ED.input)||'virtual';
+  var names={virtual:'虚拟',keyboard:'键盘',xinput:'XInput',nspro:'原装 NS Pro',nspro2:'NS Pro2',gamepad:'自动手柄'};
+  return names[src]||src;
+}
+function edDetectGamepadSource(){
+  var pads=connectedGamepads();
+  var hasX=false,hasN=false,hasN2=false;
+  for(var i=0;i<pads.length;i++){var k=gpProfile(pads[i]);if(k==='xinput')hasX=true;else if(k==='nspro')hasN=true;else if(k==='nspro2')hasN2=true;}
+  if(hasX)return 'xinput';
+  if(hasN)return 'nspro';
+  if(hasN2)return 'nspro2';
+  return 'gamepad';
+}
+function edSyncInputToMode(m){
+  if(typeof ED==='undefined'||!ED)return;
+  if(m==='virtual')ED.input='virtual';
+  else if(m==='keyboard')ED.input='keyboard';
+  else if(m==='pro2')ED.input='nspro2';
+  else if(m==='gamepad')ED.input=edDetectGamepadSource();
+  else if(!ED.input)ED.input='virtual';
+}
+function edSetRecInput(src){
+  if(typeof ED==='undefined'||!ED||ED.recording)return;
+  if(['virtual','keyboard','xinput','nspro','nspro2','gamepad'].indexOf(src)<0)src='virtual';
+  if(ED.previewing)edStopPreview(true);
+  ED.input=src;
+  var m={virtual:'virtual',keyboard:'keyboard',xinput:'gamepad',nspro:'gamepad',nspro2:'pro2',gamepad:'gamepad'}[src]||'virtual';
+  if(mode!==m){
+    window.__recSourceSwitching=true;
+    try{setMode(m);}finally{window.__recSourceSwitching=false;}
+  }
+  pendingBind=null;gpResetState();
+  var ac=document.activeElement;if(ac&&ac.blur)ac.blur();
+  edUpdateRecUi();
+}
+function edUpdateRecDevice(){
+  var el=document.getElementById('ed-rec-device');if(!el)return;
+  var src=(typeof ED!=='undefined'&&ED&&ED.input)||'virtual',txt='',cls='';
+  if(src==='virtual'){txt='内置虚拟面板';cls='ok';}
+  else if(src==='keyboard'){txt='键盘映射';cls='ok';}
+  else if(src==='xinput'||src==='nspro'){
+    var need=src==='xinput'?'XInput 手柄':'原装 NS Pro';
+    var pad=findGamepad(src);
+    if(pad){txt='已检测：'+pad.id+' [idx'+pad.index+']';cls='ok';}
+    else{txt='未检测到 '+need+'（请先连接并按键唤醒）';cls='warn';}
+  }else if(src==='nspro2'){
+    var pad2=findGamepad('nspro2');
+    if(pad2){txt='浏览器已识别：'+pad2.id+' [idx'+pad2.index+']';cls='ok';}
+    else if(ws&&ws.readyState===1){txt='等待 Pro2 后端输入（USB 直通 WSL）';cls='warn';}
+    else{txt='未检测到 Switch 2 Pro（浏览器/Pro2 后端均不可用）';cls='warn';}
+  }else if(src==='gamepad'){
+    var gp=findGamepad('');
+    if(gp){txt='已检测：'+gp.id+' [idx'+gp.index+']';cls='ok';}
+    else{txt='未检测到手柄（请先连接并按键唤醒）';cls='warn';}
+  }
+  el.textContent=txt;el.title=txt;el.className='ed-rec-device'+(cls?' '+cls:'');
+}
+function edPadDown(e,name){
+  if(!ED.recording)return;
+  if(e&&e.preventDefault)e.preventDefault();
+  try{if(e&&e.currentTarget&&e.currentTarget.setPointerCapture)e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
+  btn(name,1);
+}
+function edPadUp(e,name){
+  if(e&&e.preventDefault)e.preventDefault();
+  if(!ED.recording)return;
+  btn(name,0);
+}
+function edBindPadStick(elId,knobId,side){
+  var el=document.getElementById(elId),knob=document.getElementById(knobId);
+  if(!el||!knob)return;
+  var active=false;
+  function paint(x,y){knob.style.left=(50+x*35)+'%';knob.style.top=(50+y*35)+'%';}
+  function reset(){knob.style.left='50%';knob.style.top='50%';}
+  function move(cx,cy){
+    var r=el.getBoundingClientRect();
+    var x=(cx-r.left-r.width/2)/(r.width/2),y=(cy-r.top-r.height/2)/(r.height/2);
+    var m=Math.sqrt(x*x+y*y);if(m>1){x/=m;y/=m;}
+    paint(x,y);
+    send({type:'stick',stick:side,h:Math.round(x*1000)/1000,v:Math.round(-y*1000)/1000});
+  }
+  function end(){
+    if(!active)return;
+    active=false;reset();
+    send({type:'stick',stick:side,h:0,v:0});
+  }
+  el.addEventListener('pointerdown',function(e){
+    if(!ED.recording)return;
+    e.preventDefault();active=true;
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    move(e.clientX,e.clientY);
+  });
+  el.addEventListener('pointermove',function(e){if(active&&ED.recording)move(e.clientX,e.clientY);});
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('lostpointercapture',end);
+  ED.padResets.push(function(){active=false;reset();});
+}
+function edResetPadSticks(){
+  (ED.padResets||[]).forEach(function(fn){try{fn();}catch(e){}});
+}
+function edRecEvent(ev){
+  if(!ED.recording||!ev)return;
+  var now=performance.now();
+  var t=edRoundT(ED.recBaseT+Math.max(0,now-ED.recStart));
+  ED.events.push({id:ED.nextId++,t:t,ev:edCloneEv(ev)});
+  ED.dirty=true;
+  if(!ED.recRenderTimer){
+    ED.recRenderTimer=setTimeout(function(){ED.recRenderTimer=null;if(ED.open)edRender();},60);
+  }
+}
+function edUpdateRecStatus(){
+  var el=document.getElementById('ed-rec-status');if(!el)return;
+  if(!ED.recording){el.textContent='未录制';el.classList.remove('on');return;}
+  var sec=Math.max(0,(performance.now()-(ED.recStart||performance.now()))/1000);
+  el.textContent='● 录制中 '+sec.toFixed(1)+'s · '+ED.events.length+' 块 · '+(ED.recMode==='append'?'追加':'覆盖');
+  el.classList.add('on');
+}
+function edUpdateRecUi(){
+  if(typeof ED==='undefined'||!ED)return;
+  var box=document.querySelector('#ed-overlay .ed-box');if(box)box.classList.toggle('recording',!!ED.recording);
+  var src=ED.input||'virtual';
+  var rb=document.getElementById('ed-rec-btn');
+  if(rb){rb.textContent=ED.recording?'■ 停止录制':'● 开始录制';rb.classList.toggle('recording',!!ED.recording);rb.setAttribute('aria-pressed',ED.recording?'true':'false');}
+  var ss=document.getElementById('ed-rec-source');if(ss){ss.value=src;ss.disabled=!!ED.recording;}
+  var ms=document.getElementById('ed-rec-mode');if(ms)ms.disabled=!!ED.recording;
+  var gi=document.getElementById('ed-rec-gap');if(gi)gi.disabled=!!ED.recording;
+  var pad=document.getElementById('ed-rec-pad');if(pad)pad.style.display=(ED.recording&&src==='virtual')?'flex':'none';
+  var headBtns=document.querySelectorAll('#ed-overlay .ed-head button:not([data-theme-toggle])');
+  for(var i=0;i<headBtns.length;i++)headBtns[i].inert=!!ED.recording;
+  var locks=document.querySelectorAll('#ed-overlay .ed-bar, #ed-overlay .ed-palette, #ed-overlay .ed-toolbar, #ed-overlay .ed-bulk, #ed-blocks-wrap');
+  for(var j=0;j<locks.length;j++)locks[j].inert=!!ED.recording;
+  var ml=document.getElementById('ed-rec-mode-label');if(ml)ml.textContent=edInputModeName();
+  var tip=document.getElementById('ed-rec-input-tip');
+  if(tip){
+    var tips={virtual:'录制开始后用下方虚拟面板操作',keyboard:'录制开始后用键盘（沿用键盘映射）操作',xinput:'录制开始后操作 XInput 手柄（Xbox）；按手柄映射发送',nspro:'录制开始后操作原装 NS Pro 手柄（需被浏览器识别为标准手柄）',nspro2:'录制开始后操作 Switch 2 Pro；支持浏览器识别或 Pro2 后端（USB 直通 WSL）',gamepad:'录制开始后操作任意已连接手柄（自动选择）'};
+    tip.textContent=tips[src]||'';
+  }
+  edUpdateRecDevice();
+  edUpdateRecStatus();
+}
+function edStartRec(){
+  if(!ED.open)return;
+  if(ED.recording)return;
+  if(recording){edNotify('主界面录制中，请先停止主界面录制',true);return;}
+  if(ED.previewing)edStopPreview(true);
+  var src=(ED.input||'virtual');
+  if(src==='xinput'||src==='nspro'||src==='gamepad'){
+    var pad=findGamepad(src==='gamepad'?'':src);
+    if(!pad){
+      var need=src==='xinput'?'XInput 手柄':src==='nspro'?'原装 NS Pro 手柄':'浏览器手柄';
+      edNotify('未检测到 '+need+'：请确认已连接并在手柄上按任意键唤醒后再开始录制，或在“输入源”中切换',true);
+      edUpdateRecDevice();return;
+    }
+  }
+  var modeVal=document.getElementById('ed-rec-mode').value||'overwrite';
+  var gap=edStrictNum(document.getElementById('ed-rec-gap').value);
+  if(!isFinite(gap)||gap<0){edNotify('追加间隔必须是非负数字',true);return;}
+  if(modeVal==='overwrite'&&ED.events.length){
+    if(!confirm('覆盖录制会清空当前编辑器中的 '+ED.events.length+' 块积木（可用撤销恢复）。确定开始录制？'))return;
+  }
+  edPushUndo();
+  if(modeVal==='overwrite'){
+    ED.events=[];ED.selected.clear();ED.recBaseT=0;ED.filter='all';
+    var fs=document.getElementById('ed-filter');if(fs)fs.value='all';
+  }else{
+    ED.recBaseT=ED.events.length?edRoundT(ED.events[ED.events.length-1].t+gap):0;
+    ED.selected.clear();
+  }
+  ED.recMode=modeVal;ED.recording=true;ED.dirty=true;ED.recStart=performance.now();
+  lastRecStickT={left:0,right:0};pendingBind=null;gpResetState();
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'rec',enabled:true}));
+  else edNotify('WebSocket 未连接：将只在本机记录，无法发送到 Switch',true);
+  if(ED.recTimer)clearInterval(ED.recTimer);
+  ED.recTimer=setInterval(function(){edUpdateRecStatus();},100);
+  edRender();edUpdateRecUi();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  edNotify('录制中… 点击“停止录制”或按 Esc 结束');
+}
+function edStopRec(quiet){
+  if(!ED.recording)return;
+  ED.recording=false;
+  if(ED.recTimer){clearInterval(ED.recTimer);ED.recTimer=null;}
+  if(ED.recRenderTimer){clearTimeout(ED.recRenderTimer);ED.recRenderTimer=null;}
+  if(ws&&ws.readyState===1){
+    ws.send(JSON.stringify({type:'rec',enabled:false}));
+    ws.send(JSON.stringify({type:'stop'}));
+  }
+  pressedKeys={};
+  document.querySelectorAll('[data-ed-sw].pressed,[data-sw].pressed').forEach(function(el){el.classList.remove('pressed');});
+  edResetPadSticks();
+  edSort();
+  edRender();edUpdateRecUi();
+  if(!quiet)edNotify('录制完成：共 '+ED.events.length+' 块积木，可继续编辑后点“应用”保存到'+edTargetLabel());
+}
+function edToggleRec(){
+  if(ED.recording)edStopRec(false);else edStartRec();
+}
+/* ===== 主题切换（日间白底 / 夜间黑底） ===== */
+function currentTheme(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
+function updateThemeButtons(){
+  var dark=currentTheme()==='dark';
+  document.querySelectorAll('[data-theme-toggle]').forEach(function(b){
+    b.textContent=dark?'☀ 日间':'🌙 夜间';
+    b.title=dark?'切换到日间配色':'切换到夜间配色';
+    b.setAttribute('aria-label',b.title);
+  });
+}
+function applyTheme(theme,save){
+  theme=theme==='light'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',theme);
+  var meta=document.getElementById('theme-color');if(meta)meta.content=theme==='light'?'#f4f5f7':'#1a1a1a';
+  updateThemeButtons();
+  if(save){try{localStorage.setItem('switch_ui_theme',theme);}catch(e){}}
+}
+function toggleTheme(){applyTheme(currentTheme()==='light'?'dark':'light',true);}
+applyTheme(currentTheme(),false);
+(function(){
+  try{
+    if(window.matchMedia){
+      var mq=window.matchMedia('(prefers-color-scheme: light)');
+      var onChange=function(e){
+        var saved=null;try{saved=localStorage.getItem('switch_ui_theme');}catch(err){}
+        if(saved!=='light'&&saved!=='dark')applyTheme(e.matches?'light':'dark',false);
+      };
+      if(mq.addEventListener)mq.addEventListener('change',onChange);
+      else if(mq.addListener)mq.addListener(onChange);
+    }
+  }catch(e){}
+})();
+edInit();
+document.addEventListener('keydown',function(e){
+  if(!ED.open||currentView!=='editor')return;
+  if(ED.recording){if(e.key==='Escape'){e.preventDefault();edStopRec();}return;}
+  var tag=(e.target&&e.target.tagName)||'';
+  var typing=/^(INPUT|SELECT|TEXTAREA)$/.test(tag);
+  var k=(e.key||'').toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();edApply();return;}
+  if(e.key==='Escape'){
+    var ae=document.activeElement;
+    if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ED.dirty){ae.blur();return;}
+    e.preventDefault();edClose();return;
+  }
+  if(typing)return;
+  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();if(e.shiftKey)edRedo();else edUndo();return;}
+  if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();edRedo();return;}
+  if((e.key==='Delete'||e.key==='Backspace')&&!typing){e.preventDefault();edDelSel();return;}
+});
+</script>
+</body>
+</html>

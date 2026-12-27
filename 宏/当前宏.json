@@ -1,0 +1,1 @@
+[{"t":500.0,"ev":{"type":"button","name":"a","pressed":true}},{"t":600.0,"ev":{"type":"button","name":"a","pressed":false}},{"t":1600.0,"ev":{"type":"button","name":"a","pressed":true}},{"t":1625.0,"ev":{"type":"button","name":"a","pressed":false}},{"t":1650.0,"ev":{"type":"button","name":"down","pressed":true}},{"t":1675.0,"ev":{"type":"button","name":"down","pressed":false}}]
